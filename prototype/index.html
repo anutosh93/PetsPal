@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetPals App Onboarding Prototype</title>
+<meta name="claude:search" content="Clickable phone prototype of the PetPals app onboarding for Android and iOS. A tester signs in with a mobile number and one-time code or continues as a guest, answers three short steps about themselves, their pet and its food, and sees daily calories, grams and price per day. A side panel offers test scenarios, an analytics event log and the stored profile. Cream, forest green and clay with serif headings. Also called an onboarding flow demo or sign-up quiz mock-up.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* One phone-sized app column beside a tester's panel. Cream ground, forest green for the two
+     "moment" screens (welcome, daily bowl), clay for the single main action on each screen. */
+  --bg:#F7F2EA; --card:#FFFBF5; --ink:#1F1D1A; --muted:#6B655C; --line:#E6DFD3; --line2:#D6CDBE;
+  --green:#24433A; --on-green:#DCD5C7; --clay:#C9623B; --clay-btn:#B8552F; --sand:#EFE8DC; --lemon:#F0E7D4; --red:#A23A2A;
+  --display:Fraunces,Georgia,'Times New Roman',serif;
+  --body:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --top:40px;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#D9D4C8;font-family:var(--body);font-size:15px;line-height:22px;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input{font:inherit;color:inherit}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+svg{flex:none}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.on-dark :focus-visible{outline-color:var(--lemon)}
+#scr-h:focus{outline:none}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* ---------- Prototype chrome: not part of the product ---------- */
+.bar{flex:none;height:48px;background:#191715;color:#F3EEE4;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13px}
+.bar b{font-family:var(--display);font-weight:500;font-size:17px;white-space:nowrap}
+.bar .what{color:#B9B2A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sp{flex:1}
+.seg{display:flex;background:#33302B;border-radius:10px;padding:3px}
+.seg button{height:34px;min-width:44px;padding:0 12px;border:none;border-radius:8px;background:transparent;color:#CFC8BB;font-size:13px;font-weight:600}
+.seg button[aria-pressed="true"]{background:#F3EEE4;color:#191715}
+.bar .tools{height:36px;padding:0 12px;border-radius:10px;border:1px solid #4A463F;background:transparent;color:#F3EEE4;font-size:13px;font-weight:600;white-space:nowrap}
+.bar :focus-visible{outline-color:#F3EEE4}
+.stage{flex:1;min-height:0;display:flex}
+.device-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:14px}
+.device{position:relative;width:410px;max-width:100%;height:min(864px,100%);background:var(--bg);border:10px solid #15191C;border-radius:46px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.28)}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:108px;height:26px;border-radius:13px;background:#15191C;z-index:40;pointer-events:none}
+body[data-platform="android"] .notch{width:14px;height:14px;top:13px}
+.panel{flex:none;width:400px;max-width:100%;background:#FBF8F2;border-left:1px solid var(--line2);display:none;flex-direction:column;font-size:13px;line-height:19px}
+body.panel-open .panel{display:flex}
+.ptabs{flex:none;display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ptabs button{height:44px;padding:0 14px;border-radius:10px;border:none;background:transparent;font-weight:600;color:var(--muted)}
+.ptabs button[aria-selected="true"]{background:var(--sand);color:var(--ink)}
+.pbody{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:16px}
+.pbody h3{font-family:var(--body);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pgroup{display:flex;flex-direction:column;gap:8px}
+.pact{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line2);background:#fff}
+.pact b{font-weight:600;font-size:14px}
+.pact span{color:var(--muted)}
+.pact[aria-pressed="true"]{border:2px solid var(--ink);padding:8px 11px}
+.pnote{background:var(--lemon);border-radius:12px;padding:10px 12px}
+.pnote code,.ev code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+.ptry li{padding:4px 0 4px 16px;position:relative}
+.ptry li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:3px;background:var(--clay)}
+.ev{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ev code{font-weight:600}
+.ev small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+pre.json{margin:0;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:17px;overflow-x:auto;white-space:pre}
+@media (max-width:860px){
+  :root{--top:0px}
+  .device-wrap{padding:0}
+  .device{width:100%;height:100%;border:none;border-radius:0;box-shadow:none}
+  .notch{display:none}
+  .panel{position:fixed;inset:48px 0 0 0;width:auto;z-index:60;border-left:none}
+  .bar .what{display:none}
+}
+
+/* ---------- Product UI ---------- */
+#app{position:absolute;inset:0;background:var(--bg)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.scr-head{flex:none;min-height:56px;padding:calc(6px + var(--top)) 12px 6px;display:flex;align-items:center;gap:8px}
+.scr-body{flex:1;min-height:0;overflow-y:auto;padding:6px 20px 28px;display:flex;flex-direction:column;gap:22px}
+.scr-foot{flex:none;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+h1,h2{font-family:var(--display);font-weight:500;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:30px;line-height:36px}
+h2{font-size:21px;line-height:27px}
+.eyebrow{font-size:11.5px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.sub{color:var(--muted);margin-top:8px}
+.small{font-size:13px;line-height:19px}
+.muted{color:var(--muted)}
+.intro{display:flex;flex-direction:column}
+.intro .eyebrow{margin-bottom:10px}
+
+.btn{min-height:52px;padding:0 22px;border-radius:999px;border:none;font-size:16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;width:100%}
+.btn.primary{background:var(--clay-btn);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+.btn.light{background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.btn.text{min-height:44px;width:auto;padding:0 10px;background:none;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.ibtn{width:44px;height:44px;border-radius:22px;border:none;background:var(--sand);display:flex;align-items:center;justify-content:center}
+.linkbtn{background:none;border:none;padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* progress */
+.prog{flex:1;display:flex;flex-direction:column;gap:7px;padding:0 4px}
+.prog-t{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+body[data-platform="ios"] .prog-t{justify-content:center}
+.prog-b{display:flex;gap:5px}
+.prog-b i{flex:1;height:5px;border-radius:3px;background:var(--line2)}
+.prog-b i.on{background:var(--green)}
+
+/* fields */
+.field{display:flex;flex-direction:column;gap:8px}
+.field>label,.lbl{font-size:14px;font-weight:600}
+.opt{font-weight:400;color:var(--muted)}
+.inp{height:52px;border-radius:14px;border:1.5px solid var(--line2);background:#fff;padding:0 14px;font-size:16px;width:100%}
+.inp:focus{outline:3px solid var(--green);outline-offset:0;border-color:var(--green)}
+.inp[aria-invalid="true"]{border-color:var(--red)}
+.inp:disabled{background:var(--sand);color:var(--muted)}
+.hint{font-size:13px;line-height:19px;color:var(--muted)}
+.err{font-size:13px;line-height:19px;font-weight:600;color:var(--red)}
+.err:empty,.hint:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line2);background:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip.two{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:54px;border-radius:16px;padding:6px 16px;flex:1 1 30%}
+.chip.two small{font-size:12px;line-height:16px;font-weight:500;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed="true"] small{color:#D9D3C8}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spec button{height:92px;border-radius:18px;border:1.5px solid var(--line2);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:15px}
+.spec button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.switch{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:64px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line2);background:#fff}
+.switch .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.switch .tx b{font-weight:600;font-size:15px}
+.switch .tx span{font-size:13px;line-height:18px;color:var(--muted)}
+.tog{width:46px;height:28px;border-radius:14px;background:#8C867B;position:relative;flex:none;transition:background .15s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:left .15s}
+.switch[aria-checked="true"] .tog{background:var(--green)}
+.switch[aria-checked="true"] .tog::after{left:21px}
+.combo{position:relative}
+.bl{position:absolute;z-index:5;top:calc(100% + 4px);left:0;right:0;max-height:232px;overflow-y:auto;background:#fff;border:1.5px solid var(--line2);border-radius:14px;box-shadow:0 12px 28px rgba(31,29,26,.16);padding:4px}
+.bl li{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:10px;font-size:15px;cursor:pointer}
+.bl li.on,.bl li:hover{background:var(--sand)}
+.bl-empty{position:absolute;z-index:5;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid var(--line2);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.wrow{display:flex;gap:10px;align-items:center}
+.sfx{position:relative;flex:1}
+.sfx span{position:absolute;right:14px;top:0;height:52px;display:flex;align-items:center;color:var(--muted);font-weight:600;pointer-events:none}
+.sfx .inp{padding-right:44px}
+.kcal{background:var(--green);color:#fff;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.kcal b{font-family:var(--display);font-weight:500;font-size:21px;line-height:27px}
+.kcal span{color:var(--on-green);font-size:13px;line-height:19px}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pics button{min-height:128px;border-radius:16px;border:1.5px solid var(--line2);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;padding:8px 4px}
+.pics button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.note{background:var(--sand);border-radius:12px;padding:10px 12px;font-size:13px;line-height:19px;color:var(--muted)}
+.note b{color:var(--ink)}
+
+/* welcome */
+.welcome{background:var(--green);color:#fff;overflow-y:auto}
+.w-top{flex:1 0 auto;padding:calc(18px + var(--top)) 24px 20px;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:500;font-size:22px}
+.brand .mark{width:34px;height:34px;border-radius:17px;background:var(--lemon);color:var(--green);display:flex;align-items:center;justify-content:center}
+.welcome .eyebrow{color:#C9BFA9;margin-top:18px}
+.welcome h1{font-size:34px;line-height:40px}
+.w-bowl{flex:1;min-height:150px;display:flex;align-items:center;justify-content:center}
+.w-bottom{flex:none;background:var(--bg);color:var(--ink);border-radius:28px 28px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.w-bottom p.lead{font-size:16px;line-height:24px;margin-bottom:4px}
+.w-bottom .fine{font-size:12.5px;line-height:18px;color:var(--muted);text-align:center;margin-top:4px}
+
+/* sign in */
+.phone{display:flex;height:56px;border-radius:14px;border:1.5px solid var(--line2);background:#fff;overflow:hidden}
+.phone:focus-within{outline:3px solid var(--green);border-color:var(--green)}
+.phone span{padding:0 14px;display:flex;align-items:center;background:var(--sand);font-weight:600;border-right:1.5px solid var(--line2)}
+.phone input{flex:1;border:none;padding:0 14px;font-size:19px;letter-spacing:.04em;font-weight:600;background:transparent}
+.phone input:focus{outline:none}
+.otp{display:flex;gap:10px}
+.otp input{flex:1;height:64px;border-radius:14px;border:1.5px solid var(--line2);background:#fff;text-align:center;font-size:26px;font-weight:600;padding:0}
+.otp input:focus{outline:3px solid var(--green);border-color:var(--green)}
+.fillchip{align-self:flex-start;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.fillchip small{font-weight:500;color:var(--muted)}
+
+/* plan */
+.pet-id{display:flex;align-items:center;gap:14px}
+.avatar{width:56px;height:56px;border-radius:28px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:24px;flex:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--green);color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--display);font-weight:500;font-size:28px;line-height:34px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--on-green)}
+.lead{display:flex;align-items:center;gap:12px}
+.lead .art{width:64px;height:64px;border-radius:16px;background:var(--sand);display:flex;align-items:center;justify-content:center;flex:none}
+.lead b{font-weight:600}
+.plans{display:flex;flex-direction:column;gap:10px}
+.plan{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start;text-align:left;width:100%;padding:14px 16px;border-radius:18px;border:1.5px solid var(--line2);background:var(--card)}
+.plan[aria-pressed="true"]{border:2px solid var(--ink);padding:13.5px 15.5px}
+.plan .nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plan .nm b{font-size:16px;font-weight:600}
+.tag{font-size:11px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;border:1px solid var(--ink);border-radius:999px;padding:1px 8px}
+.plan .pr{font-family:var(--display);font-size:24px;line-height:28px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.plan .pr small{display:block;font-family:var(--body);font-size:12px;line-height:16px;color:var(--muted)}
+.plan .ds{grid-column:1 / -1;font-size:13px;line-height:19px;color:var(--muted)}
+.vouch{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;font-size:14px}
+.vouch code{font-family:var(--body);font-weight:600;letter-spacing:.08em;border:1px solid var(--ink);border-radius:6px;padding:1px 6px}
+
+/* home, profile */
+.home-head{flex:none;padding:calc(8px + var(--top)) 16px 8px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);background:var(--card)}
+.home-head .brand{font-size:20px}
+.home-head .brand .mark{background:var(--green);color:#fff;width:30px;height:30px}
+.petchip{min-height:44px;padding:0 14px 0 5px;border-radius:22px;border:none;background:var(--sand);display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.petchip .avatar{width:34px;height:34px;font-size:16px}
+.banner{background:var(--lemon);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.bowlcard{background:var(--green);color:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.bowlcard .eyebrow{color:#C9BFA9}
+.bowlcard .big{font-family:var(--display);font-size:26px;line-height:32px}
+.bowlcard p{color:var(--on-green);font-size:14px}
+.bowlcard .linkbtn{color:#fff;align-self:flex-start}
+.sec{display:flex;flex-direction:column;gap:12px}
+.prow{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:none}
+.prow .art{width:64px;height:64px;border-radius:16px;background:var(--sand);display:flex;align-items:center;justify-content:center}
+.prow b{display:block;font-weight:600;line-height:20px}
+.add{min-width:64px;height:44px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;font-weight:600;font-size:13px;letter-spacing:.04em}
+.disc{width:100%;text-align:left;min-height:44px;background:none;border:none;padding:0;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tabbar{flex:none;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{height:60px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
+.tabbar button[aria-current="page"]{color:var(--ink)}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.pcard .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcard .hd b{font-weight:600}
+.pcard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.pcard dt{color:var(--muted)}
+.pcard dd{margin:0}
+
+/* sheet, toast */
+.sheet-wrap{position:absolute;inset:0;z-index:30;background:rgba(31,29,26,.5);display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:100%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:24px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet h2{font-size:24px;line-height:30px}
+#toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:45;display:flex;justify-content:center;pointer-events:none}
+#toast span{background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 10px 26px rgba(0,0,0,.25);max-width:100%}
+</style>
+</head>
+<body data-platform="ios">
+
+<div class="bar">
+  <b>PetPals</b><span class="what">App onboarding · clickable prototype</span>
+  <span class="sp"></span>
+  <div class="seg" role="group" aria-label="Phone type">
+    <button type="button" id="plat-ios" data-plat="ios" aria-pressed="true">iOS</button>
+    <button type="button" id="plat-android" data-plat="android" aria-pressed="false">Android</button>
+  </div>
+  <button type="button" class="tools" id="tools-btn" aria-expanded="false" aria-controls="panel">Test tools</button>
+</div>
+
+<div class="stage">
+  <div class="device-wrap">
+    <div class="device" id="device">
+      <div class="notch" aria-hidden="true"></div>
+      <div id="app"></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <aside class="panel" id="panel" aria-label="Test tools"></aside>
+</div>
+
+<script src="core.js"></script>
+<script>
+(function () {
+'use strict';
+var C = window.PetPalsCore, CFG = C.CONFIG;
+var app = document.getElementById('app'), panel = document.getElementById('panel');
+function $(s, r) { return (r || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function num(n) { return Math.round(n).toLocaleString('en-IN'); }
+function inr(n) { return '₹' + num(n); }
+function kg(n) { return String(Math.round(n * 10) / 10); }
+
+/* =========================================================
+   Stored data. In the real build this is the database; here it is the device's local storage.
+   ========================================================= */
+var KEY = 'petpals-app-proto:v1', DB, mem = null;
+function seedAccounts() {
+  var o = C.newOwner(false);
+  o.mobile = '+919876543210'; o.name = 'Priya'; o.area = 'HSR Layout'; o.whatsappOptIn = true; o.whatsappOptInAt = '2026-11-20T09:30:00.000Z';
+  o.onboarding = { status: 'complete', lastStep: 'food-health', startedAt: '2026-11-20T09:27:00.000Z', completedAt: '2026-11-20T09:30:00.000Z', flowVersion: 'v1.0', done: ['parent', 'pet', 'food-health'], skipped: [] };
+  var p = C.newPet(o.id);
+  p.name = 'Bruno'; p.breed = 'labrador'; p.lifeStage = 'adult'; p.weightKg = 28; p.avoid = ['egg']; p.goals = ['joints']; p.currentFood = ['kibble']; p.planChoice = 'half';
+  return { '9876543210': { owner: o, pet: p } };
+}
+function freshDB() {
+  return { v: 1, accounts: seedAccounts(), guest: null, session: null, events: [],
+    prefs: { platform: /Android/i.test(navigator.userAgent) ? 'android' : 'ios', flow: CFG.flowDefault, whatsappDefault: CFG.whatsappDefault } };
+}
+function load() { try { var t = localStorage.getItem(KEY); if (t) { var d = JSON.parse(t); if (d && d.v === 1) return d; } } catch (_) {} return mem; }
+function save() { mem = DB; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (_) {} }
+
+function prof() { var s = DB.session; if (!s) return null; return s.mode === 'guest' ? DB.guest : DB.accounts[s.mobile]; }
+function isGuest() { return !!DB.session && DB.session.mode === 'guest'; }
+function flow() { return C.FLOWS[DB.prefs.flow] || C.FLOWS[CFG.flowDefault]; }
+function steps() { var p = prof(); return C.stepsFor(flow().id, p && p.pet); }
+function fill(t) { var p = prof(); return C.fill(t, p && p.pet); }
+
+/* =========================================================
+   Screen state (never stored: on reopen the route is worked out from stored data)
+   ========================================================= */
+var UI;
+function resetUI() {
+  UI = { screen: 'welcome', stepId: null, edit: false, revisit: false, errors: {}, reported: {}, enteredAt: 0,
+    authReason: 'start', authFrom: 'welcome', mobile: '', mobileDraft: '', mobileErr: null, convertWhatsapp: false,
+    otp: ['', '', '', ''], otpErr: null, otpAttempts: 0, otpLocked: false, otpHint: false, resendLeft: 0,
+    weightRaw: null, breedOpen: false, breedQuery: '', breedActive: -1, sheet: null, hiddenOpen: false,
+    wl: { locality: '', mobile: '', done: false, err: {}, after: 'advance' }, panelTab: 'test' };
+}
+var resendTimer = null, hintTimer = null, toastTimer = null, restoring = false;
+
+/* =========================================================
+   Analytics. Every event carries the flow version; step events carry the step id.
+   Field values are never sent: only field ids and error codes.
+   ========================================================= */
+function track(name, props) {
+  var ev = { name: name, at: new Date().toISOString(), flowVersion: flow().version, mode: DB.session ? DB.session.mode : 'signed_out' };
+  for (var k in (props || {})) ev[k] = props[k];
+  DB.events.push(ev); if (DB.events.length > 300) DB.events.shift();
+  save(); renderPanel();
+}
+function viewStep(stepId) { UI.enteredAt = Date.now(); UI.reported = {}; var x = { stepId: stepId }; if (UI.revisit) x.revisit = true; track('onboarding_step_viewed', x); }
+function msOnStep() { return Date.now() - UI.enteredAt; }
+function reportError(stepId, field, code) {
+  if (UI.reported[field] === code) return;
+  UI.reported[field] = code; track('onboarding_field_error', { stepId: stepId, field: field, error: code });
+}
+
+/* =========================================================
+   Icons and illustration
+   ========================================================= */
+function svg(d, w, extra) { return '<svg width="' + (w || 22) + '" height="' + (w || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + d + '</svg>'; }
+var I = {
+  backIos: svg('<path d="m15 5-7 7 7 7"/>'), backAndroid: svg('<path d="M19 12H5m6-6-6 6 6 6"/>'),
+  dog: svg('<path d="M5 9 3 5l5 1 2-2h4l2 2 5-1-2 4v4a7 7 0 0 1-14 0z"/><circle cx="9" cy="11" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/><path d="M10 15h4l-2 2z"/>', 30),
+  cat: svg('<path d="M4 4v6a8 8 0 0 0 16 0V4l-4 3H8z"/><circle cx="9" cy="11" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/><path d="M12 14v1m-4-1 3 1m5-1-3 1"/>', 30),
+  home: svg('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>'),
+  chev: svg('<path d="m6 9 6 6 6-6"/>', 18),
+  msg: svg('<path d="M4 5h16v11H9l-5 4z"/>', 18),
+  paw: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7" cy="9" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><path d="M12 11c-3 0-6 3-6 6a3 3 0 0 0 3 3c1.2 0 2-.5 3-.5s1.8.5 3 .5a3 3 0 0 0 3-3c0-3-3-6-6-6z"/></svg>'
+};
+function backIcon() { return DB.prefs.platform === 'android' ? I.backAndroid : I.backIos; }
+/* Plated bowl seen from above. Stands in for food photography, as in the website prototype. */
+var gid = 0;
+function bowl(color, w) {
+  var id = 'bg' + (++gid);
+  var n = parseInt(color.slice(1), 16), r = Math.max(0, (n >> 16) - 38), g = Math.max(0, ((n >> 8) & 255) - 38), b2 = Math.max(0, (n & 255) - 38);
+  var shade = '#' + ((r << 16) | (g << 8) | b2).toString(16).padStart(6, '0');
+  return '<svg width="' + w + '" height="' + w + '" viewBox="0 0 120 120" aria-hidden="true" style="display:block"><defs><radialGradient id="' + id + '" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="' + color + '"/><stop offset="1" stop-color="' + shade + '"/></radialGradient></defs>' +
+    '<ellipse cx="60" cy="66" rx="52" ry="48" fill="rgba(0,0,0,.1)"/><circle cx="60" cy="60" r="52" fill="#F4EFE6" stroke="#E0D6C6" stroke-width="1.5"/><circle cx="60" cy="60" r="43" fill="#E9E2D6"/><circle cx="60" cy="60" r="39" fill="url(#' + id + ')"/>' +
+    '<ellipse cx="46" cy="50" rx="9" ry="6" fill="#FFF4E0" opacity=".9"/><ellipse cx="68" cy="68" rx="8" ry="5" fill="#FFF4E0" opacity=".8"/><ellipse cx="72" cy="46" rx="6" ry="4" fill="#FFF4E0" opacity=".7"/>' +
+    '<circle cx="52" cy="70" r="4" fill="#E78A3A"/><circle cx="60" cy="44" r="3.5" fill="#E78A3A"/>' +
+    '<path d="M38 62c6-4 10-2 14 2" stroke="#4F7A3F" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M70 58c4-3 8-2 11 1" stroke="#4F7A3F" stroke-width="2.5" stroke-linecap="round" fill="none"/>' +
+    '<path d="M30 40c6-9 15-15 26-17" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6" fill="none"/></svg>';
+}
+function shapeSvg(kind) {
+  var d = { lean: [24, 12, 19], ideal: [28, 19, 25], chubby: [32, 35, 31] }[kind], c = d[0] / 2, w = d[1] / 2, h = d[2] / 2;
+  return '<svg width="54" height="76" viewBox="0 0 60 90" aria-hidden="true" fill="currentColor"><ellipse cx="30" cy="14" rx="9" ry="10"/><ellipse cx="20" cy="10" rx="4" ry="6"/><ellipse cx="40" cy="10" rx="4" ry="6"/>' +
+    '<path d="M' + (30 - c) + ' 36Q' + (30 - c) + ' 24 30 24Q' + (30 + c) + ' 24 ' + (30 + c) + ' 36Q' + (30 + w) + ' 54 ' + (30 + h) + ' 68Q' + (30 + h) + ' 80 30 80Q' + (30 - h) + ' 80 ' + (30 - h) + ' 68Q' + (30 - w) + ' 54 ' + (30 - c) + ' 36Z"/><path d="M30 80v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+}
+
+/* =========================================================
+   Small view helpers
+   ========================================================= */
+function region(name) {
+  var p = prof(), pet = p && p.pet;
+  if (name.indexOf('err:') === 0) {
+    var k = name.slice(4), e = k === 'mobile' ? UI.mobileErr : k === 'otp' ? UI.otpErr : k.indexOf('wl-') === 0 ? UI.wl.err[k.slice(3)] : UI.errors[k];
+    return e ? esc(e.message) : '';
+  }
+  switch (name) {
+    case 'heading': { var st = C.STEPS[UI.stepId]; return esc(st.headingEmpty && !(pet.name || '').trim() ? st.headingEmpty : fill(st.heading)); }
+    case 'kcal': {
+      var kc = C.dailyKcal(pet); if (kc == null) return '';
+      return '<div class="kcal"><b>' + esc(fill('{Pet}')) + ' needs about ' + num(C.displayKcal(kc)) + ' kcal a day</b><span>' + (pet.weightIsEstimate ? 'An estimate from a typical weight. Every meal we suggest is portioned to this.' : 'Every meal we suggest is portioned to this.') + '</span></div>';
+    }
+    case 'weighthint': {
+      var info = C.breedInfo(pet.species, pet.breed), young = C.isYoung(pet), stageWord = young ? (pet.species === 'cat' ? 'kitten' : 'puppy') : 'adult';
+      if (pet.weightIsEstimate) return 'We’ll use ' + kg(pet.weightKg) + ' kg, typical for ' + (info && info.id !== 'unknown' && info.id !== 'mixed' ? (stageWord === 'adult' ? 'an adult ' : 'a ' + stageWord + ' ') + esc(info.name) : (stageWord === 'adult' ? 'an adult ' : 'a ') + (stageWord === 'adult' ? pet.species : stageWord)) + '. You can correct it any time.';
+      if (info && info.min != null && !young) return 'Typical adult ' + esc(info.name) + ': ' + kg(info.min) + ' to ' + kg(info.max) + ' kg.';
+      return 'A rough number is fine. We adjust after the first week.';
+    }
+    case 'breedlist': {
+      if (!UI.breedOpen) return '';
+      var list = C.searchBreeds(pet.species, UI.breedQuery);
+      if (!list.length) return '<div class="bl-empty">No match in our list. We’ll save it as you typed it.</div>';
+      return '<ul class="bl" role="listbox" id="breed-list" aria-label="Breeds">' + list.map(function (x, i) {
+        return '<li role="option" id="breed-opt-' + i + '" aria-selected="' + (i === UI.breedActive) + '" class="' + (i === UI.breedActive ? 'on' : '') + '" data-act="pickbreed" data-v="' + x.id + '" data-keepfocus>' + esc(x.name) + '</li>';
+      }).join('') + '</ul>';
+    }
+    case 'resend':
+      return UI.resendLeft > 0 ? '<span class="muted small">Resend code in ' + UI.resendLeft + ' s</span>' : '<button type="button" class="linkbtn" id="otp-resend" data-act="resend">Resend code</button>';
+    case 'otpfill':
+      if (!UI.otpHint || UI.otpLocked) return '';
+      return '<button type="button" class="fillchip" id="otp-fill" data-act="otpfill">' + I.msg + (DB.prefs.platform === 'android' ? 'Auto-fill code from SMS' : 'From Messages') + ' <small>' + CFG.otp.demoCode + '</small></button>';
+  }
+  return '';
+}
+function R(name, cls, attrs) { return '<div data-region="' + name + '"' + (cls ? ' class="' + cls + '"' : '') + (attrs ? ' ' + attrs : '') + '>' + region(name) + '</div>'; }
+function errBox(id) { return R('err:' + id, 'err', 'id="err-' + id + '" role="alert"'); }
+/* Refresh only the computed regions, so a text input being typed in is never replaced mid-keystroke. */
+function patch() {
+  app.querySelectorAll('[data-region]').forEach(function (el) { var h = region(el.dataset.region); if (el.__h !== h) { el.innerHTML = h; el.__h = h; } });
+  app.querySelectorAll('input[data-fid]').forEach(function (el) { el.setAttribute('aria-invalid', UI.errors[el.dataset.fid] ? 'true' : 'false'); });
+  var bi = $('#f-breed'); if (bi) { bi.setAttribute('aria-expanded', UI.breedOpen ? 'true' : 'false'); if (UI.breedActive >= 0) bi.setAttribute('aria-activedescendant', 'breed-opt-' + UI.breedActive); else bi.removeAttribute('aria-activedescendant'); }
+}
+function toast(msg) {
+  var t = document.getElementById('toast'); t.innerHTML = '<span>' + esc(msg) + '</span>';
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.innerHTML = ''; }, 2600);
+}
+function avoidLabels(pet) {
+  var opts = C.FIELDS.avoid.options, out = [];
+  (pet.avoid || []).forEach(function (v) { if (v === 'other') { if ((pet.avoidOther || '').trim()) out.push(pet.avoidOther.trim()); } else { var o = opts.filter(function (x) { return x.value === v; })[0]; out.push(o ? o.label.toLowerCase() : v); } });
+  return out;
+}
+function listText(arr, joiner) { return arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' ' + joiner + ' ' + arr[arr.length - 1]; }
+function labelsOf(fid, values) { var opts = C.FIELDS[fid].options || []; return (values || []).map(function (v) { var o = opts.filter(function (x) { return x.value === v; })[0]; return o ? o.label : v; }); }
+function stageLabel(pet) { var o = (C.FIELDS.lifeStage.optionsBySpecies[pet.species] || []).filter(function (x) { return x.value === pet.lifeStage; })[0]; return o ? o.label : ''; }
+function petMeta(pet) { return [C.breedLabel(pet.species, pet.breed) || C.cap(pet.species), stageLabel(pet), pet.weightKg != null ? kg(pet.weightKg) + ' kg' + (pet.weightIsEstimate ? ' (estimate)' : '') : ''].filter(Boolean).join(' · '); }
+function initial(pet) { return esc(((pet.name || '').trim().charAt(0) || 'P').toUpperCase()); }
+function mobilePretty(d) { return d.replace(/(\d{5})(\d{0,5})/, function (_, a, b3) { return b3 ? a + ' ' + b3 : a; }); }
+
+/* =========================================================
+   Field renderers, one per field type in the registry
+   ========================================================= */
+function fieldValue(fid) { var f = C.FIELDS[fid], p = prof(); return p[f.target][f.key]; }
+function optionsFor(fid) { var f = C.FIELDS[fid]; return f.optionsBySpecies ? f.optionsBySpecies[prof().pet.species] : f.options; }
+function chip(id, label, pressed, act, data, sub) {
+  return '<button type="button" class="chip' + (sub ? ' two' : '') + '" id="' + id + '" aria-pressed="' + (pressed ? 'true' : 'false') + '" data-act="' + act + '" ' + data + '>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
+}
+function renderField(fid) {
+  var f = C.FIELDS[fid], p = prof(), pet = p.pet, v = fieldValue(fid), label = esc(fill(f.label)), opt = f.required ? '' : '';
+  switch (f.type) {
+    case 'text': {
+      var ph = f.placeholderBySpecies ? f.placeholderBySpecies[pet.species] : f.placeholder;
+      return '<div class="field" data-field="' + fid + '"><label for="f-' + fid + '">' + label + '</label><input class="inp" id="f-' + fid + '" type="text" data-fid="' + fid + '" value="' + esc(v || '') + '" placeholder="' + esc(ph || '') + '" autocomplete="' + (f.autocomplete || 'off') + '" autocapitalize="words" enterkeyhint="next" aria-describedby="err-' + fid + '" aria-invalid="' + (UI.errors[fid] ? 'true' : 'false') + '">' + errBox(fid) + '</div>';
+    }
+    case 'single': {
+      var os = optionsFor(fid);
+      return '<div class="field" data-field="' + fid + '" role="group" aria-labelledby="lbl-' + fid + '"><div class="lbl" id="lbl-' + fid + '">' + label + '</div><div class="chips">' + os.map(function (o) { return chip('f-' + fid + '-' + o.value.replace(/\W+/g, '-'), o.label, v === o.value, 'set', 'data-fid="' + fid + '" data-v="' + esc(o.value) + '"', o.sub); }).join('') + '</div>' + (f.help ? '<div class="hint">' + esc(f.help) + '</div>' : '') + errBox(fid) + '</div>';
+    }
+    case 'multi': {
+      var none = !!pet[f.key + 'None'], h = '<div class="field" data-field="' + fid + '" role="group" aria-labelledby="lbl-' + fid + '"><div class="lbl" id="lbl-' + fid + '">' + label + ' <span class="opt">Pick any</span></div><div class="chips">';
+      if (f.noneLabel) h += chip('f-' + fid + '-none', f.noneLabel, none, 'toggle', 'data-fid="' + fid + '" data-v="none"');
+      h += f.options.map(function (o) { return chip('f-' + fid + '-' + o.value, o.label, (v || []).indexOf(o.value) !== -1, 'toggle', 'data-fid="' + fid + '" data-v="' + o.value + '"'); }).join('') + '</div>';
+      if (f.otherValue && (v || []).indexOf(f.otherValue) !== -1) h += '<label for="f-' + fid + '-otext" class="small muted">What else should ' + esc(fill('{pet}')) + ' avoid?</label><input class="inp" id="f-' + fid + '-otext" type="text" data-other="' + fid + '" value="' + esc(pet[f.key + 'Other'] || '') + '" placeholder="e.g. peanuts" autocomplete="off"><div class="hint">We can’t filter the menu on this yet. The kitchen checks it before your first box.</div>';
+      return h + '</div>';
+    }
+    case 'toggle':
+      return '<div class="field" data-field="' + fid + '"><button type="button" class="switch" id="f-' + fid + '" role="switch" aria-checked="' + (v ? 'true' : 'false') + '" data-act="switch" data-fid="' + fid + '"><span class="tx"><b>' + label + '</b><span>' + esc(f.help || '') + '</span></span><span class="tog" aria-hidden="true"></span></button></div>';
+    case 'species':
+      return '<div class="field" data-field="' + fid + '" role="group" aria-label="' + label + '"><div class="spec">' + f.options.map(function (o) { return '<button type="button" id="f-' + fid + '-' + o.value + '" aria-pressed="' + (v === o.value ? 'true' : 'false') + '" data-act="set" data-fid="' + fid + '" data-v="' + o.value + '">' + I[o.value] + esc(o.label) + '</button>'; }).join('') + '</div>' + errBox(fid) + '</div>';
+    case 'breed':
+      return '<div class="field" data-field="' + fid + '"><label for="f-breed">' + label + ' <span class="opt">Optional</span></label><div class="combo"><input class="inp" id="f-breed" type="text" role="combobox" aria-autocomplete="list" aria-controls="breed-list" aria-expanded="' + (UI.breedOpen ? 'true' : 'false') + '" value="' + esc(C.breedLabel(pet.species, pet.breed)) + '" placeholder="Search breeds" autocomplete="off" enterkeyhint="next">' + R('breedlist') + '</div><div class="chips">' +
+        C.QUICK_BREEDS.map(function (id) { var x = C.breedInfo(pet.species, id); return chip('f-breed-' + id, x.name, C.breedInfo(pet.species, pet.breed) === x, 'pickbreed', 'data-v="' + id + '"'); }).join('') + '</div></div>';
+    case 'weight': {
+      var raw = pet.weightIsEstimate ? '' : (UI.weightRaw != null ? UI.weightRaw : (pet.weightKg != null ? kg(pet.weightKg) : ''));
+      return '<div class="field" data-field="' + fid + '"><label for="f-weightKg">' + label + '</label><div class="wrow"><div class="sfx"><input class="inp" id="f-weightKg" type="text" inputmode="decimal" data-fid="weightKg" value="' + esc(raw) + '" placeholder="' + (pet.weightIsEstimate ? 'Not sure' : pet.species === 'cat' ? 'e.g. 4' : 'e.g. 28') + '" autocomplete="off" enterkeyhint="done" aria-describedby="hint-weightKg err-weightKg" aria-invalid="' + (UI.errors[fid] ? 'true' : 'false') + '"' + (pet.weightIsEstimate ? ' disabled' : '') + '><span aria-hidden="true">kg</span></div>' +
+        chip('f-weightKg-unsure', 'Not sure', pet.weightIsEstimate, 'unsure', '') + '</div>' + R('weighthint', 'hint', 'id="hint-weightKg"') + errBox(fid) + R('kcal', '', 'aria-live="polite"') + '</div>';
+    }
+    case 'pictures': {
+      var sel = f.options.filter(function (o) { return o.value === v; })[0];
+      return '<div class="field" data-field="' + fid + '" role="group" aria-labelledby="lbl-' + fid + '"><div class="lbl" id="lbl-' + fid + '">' + label + '</div><div class="pics">' + f.options.map(function (o) { return '<button type="button" id="f-' + fid + '-' + o.value + '" aria-pressed="' + (v === o.value ? 'true' : 'false') + '" data-act="set" data-fid="' + fid + '" data-v="' + o.value + '">' + shapeSvg(o.value) + esc(o.label) + '</button>'; }).join('') + '</div><div class="hint">' + (sel ? esc(sel.label + ': ' + sel.sub) : '') + '</div></div>';
+    }
+  }
+  return '';
+}
+
+/* =========================================================
+   Screens
+   ========================================================= */
+var SCREENS = {
+  welcome: function () {
+    return '<div class="scr welcome on-dark"><div class="w-top"><div class="brand"><span class="mark">' + I.paw + '</span>PetPals</div>' +
+      '<div class="eyebrow">A fresh-food kitchen in Bengaluru</div><h1 id="scr-h" tabindex="-1">Dinner, cooked this week, for the one who waits by the door.</h1>' +
+      '<div class="w-bowl">' + bowl('#D9A441', 190) + '</div></div>' +
+      '<div class="w-bottom"><p class="lead">See your pet’s daily portion and price in about three minutes.</p>' +
+      '<button type="button" class="btn primary" id="w-mobile" data-act="auth" data-reason="start">Continue with mobile number</button>' +
+      '<button type="button" class="btn ghost" id="w-guest" data-act="guest">Continue as guest</button>' +
+      '<p class="fine">Guests see the full plan. We ask for a number only when you order. By continuing you agree to the Terms and Privacy Policy.</p></div></div>';
+  },
+
+  mobile: function () {
+    var t = { start: ['Sign in', 'What’s your mobile number?'], save: ['Save your plan', fill('Save {pets} plan to your number')], cart: ['Start a box', 'Add your number to start a box'] }[UI.authReason] || ['Sign in', 'What’s your mobile number?'];
+    var converting = isGuest() && prof() && prof().owner.onboarding.status !== 'not_started', f = C.FIELDS.whatsappOptIn;
+    return '<div class="scr"><div class="scr-head"><button type="button" class="ibtn" id="nav-back" data-act="back" aria-label="Back">' + backIcon() + '</button></div>' +
+      '<div class="scr-body"><div class="intro"><div class="eyebrow">' + esc(t[0]) + '</div><h1 id="scr-h" tabindex="-1">' + esc(t[1]) + '</h1><p class="sub">We’ll send a 4-digit code. No passwords.</p></div>' +
+      '<div class="field"><label for="mobile-in">Mobile number</label><div class="phone"><span aria-hidden="true">+91</span><input id="mobile-in" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" value="' + esc(mobilePretty(UI.mobileDraft)) + '" aria-describedby="err-mobile" enterkeyhint="go" data-autofocus></div>' + errBox('mobile') + '</div>' +
+      (converting ? '<button type="button" class="switch" id="conv-wa" role="switch" aria-checked="' + (UI.convertWhatsapp ? 'true' : 'false') + '" data-act="convwa"><span class="tx"><b>' + esc(f.label) + '</b><span>' + esc(f.help) + '</span></span><span class="tog" aria-hidden="true"></span></button>' : '') +
+      '</div><div class="scr-foot"><button type="button" class="btn primary" id="mobile-go" data-act="sendcode">Get code</button></div></div>';
+  },
+
+  otp: function () {
+    return '<div class="scr"><div class="scr-head"><button type="button" class="ibtn" id="nav-back" data-act="back" aria-label="Back">' + backIcon() + '</button></div>' +
+      '<div class="scr-body"><div class="intro"><div class="eyebrow">One-time code</div><h1 id="scr-h" tabindex="-1">Enter the code</h1><p class="sub">Sent to +91 ' + esc(mobilePretty(UI.mobile)) + '. <button type="button" class="linkbtn" id="otp-change" data-act="back">Change number</button></p></div>' +
+      '<div class="field"><div class="otp" role="group" aria-label="4-digit code" aria-describedby="err-otp">' + [0, 1, 2, 3].map(function (i) { return '<input id="otp-' + i + '" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Digit ' + (i + 1) + ' of 4" data-otp="' + i + '" value="' + esc(UI.otp[i]) + '"' + (i === 0 ? ' autocomplete="one-time-code" data-autofocus' : ' autocomplete="off"') + (UI.otpLocked ? ' disabled' : '') + '>'; }).join('') + '</div>' + errBox('otp') + '</div>' +
+      R('otpfill') + R('resend') +
+      '<div class="note">Prototype: the code is <b>' + CFG.otp.demoCode + '</b>. The real app sends it by text message.</div>' +
+      '</div><div class="scr-foot"><button type="button" class="btn primary" id="otp-go" data-act="verify">Verify</button></div></div>';
+  },
+
+  step: function () {
+    var p = prof(), list = steps(), i = Math.max(0, list.map(function (s) { return s.id; }).indexOf(UI.stepId)), st = list[i], n = list.length;
+    var fids = C.fieldsFor(st, { guest: isGuest() }), last = i === n - 1;
+    var canBack = UI.edit || UI.revisit || i > 0 || isGuest();
+    var head = '<div class="scr-head">' + (canBack ? '<button type="button" class="ibtn" id="nav-back" data-act="back" aria-label="Back">' + backIcon() + '</button>' : '<span style="width:4px"></span>');
+    if (UI.edit) head += '<div class="prog"><div class="prog-t"><span>Editing ' + esc(st.title.toLowerCase()) + '</span></div></div>';
+    else head += '<div class="prog" role="group" aria-label="Step ' + (i + 1) + ' of ' + n + ': ' + esc(st.title) + '"><div class="prog-t"><span>Step ' + (i + 1) + ' of ' + n + ' · ' + esc(st.title) + '</span></div><div class="prog-b" aria-hidden="true">' + list.map(function (_, j) { return '<i class="' + (j <= i ? 'on' : '') + '"></i>'; }).join('') + '</div></div>';
+    head += (st.skippable && !UI.edit ? '<button type="button" class="btn text" id="nav-skip" data-act="skip">Skip</button>' : (canBack ? '<span style="width:44px"></span>' : '')) + '</div>';
+    return '<div class="scr">' + head + '<div class="scr-body"><div class="intro"><h1 id="scr-h" tabindex="-1" data-region="heading">' + region('heading') + '</h1><p class="sub">' + esc(fill(st.sub)) + '</p></div>' +
+      fids.map(renderField).join('') +
+      (st.phase === 2 ? '<div class="note">Phase 2 preview. This step exists only in the flow configuration; the calorie adjustments are placeholders.</div>' : '') +
+      '</div><div class="scr-foot"><button type="button" class="btn primary" id="step-go" data-act="continue">' + esc(UI.edit ? 'Save' : last ? fill('Show {pets} plan and price') : 'Continue') + '</button></div></div>';
+  },
+
+  waitlist: function () {
+    var p = prof(), w = UI.wl, guest = isGuest();
+    if (w.done) return '<div class="scr"><div class="scr-head"></div><div class="scr-body"><div class="intro"><div class="eyebrow">You’re on the list</div><h1 id="scr-h" tabindex="-1">We’ll message you the week we reach ' + esc(p.owner.waitlist.locality) + '.</h1><p class="sub">Until then you can still see ' + esc(fill('{pets}')) + ' portions and what a plan would cost.</p></div></div>' +
+      '<div class="scr-foot"><button type="button" class="btn primary" id="wl-next" data-act="wlnext">' + esc(w.after === 'profile' ? 'Back to profile' : 'Carry on') + '</button></div></div>';
+    return '<div class="scr"><div class="scr-head"><button type="button" class="ibtn" id="nav-back" data-act="back" aria-label="Back">' + backIcon() + '</button></div>' +
+      '<div class="scr-body"><div class="intro"><div class="eyebrow">Delivery area</div><h1 id="scr-h" tabindex="-1">We don’t deliver there yet.</h1><p class="sub">Chilled boxes reach eight Bengaluru neighbourhoods today. Tell us where you are and we’ll message you the week we open near you.</p></div>' +
+      '<div class="field"><label for="wl-locality">Your area or pin code</label><input class="inp" id="wl-locality" type="text" data-wl="locality" value="' + esc(w.locality) + '" placeholder="e.g. Yelahanka or 560064" autocomplete="off" aria-describedby="err-wl-locality">' + errBox('wl-locality') + '</div>' +
+      (guest ? '<div class="field"><label for="wl-mobile">Mobile number to message</label><div class="phone"><span aria-hidden="true">+91</span><input id="wl-mobile" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" data-wl="mobile" value="' + esc(mobilePretty(w.mobile)) + '" placeholder="98765 43210" aria-describedby="err-wl-mobile"></div>' + errBox('wl-mobile') + '</div>'
+        : '<p class="small muted">We’ll message +91 ' + esc(mobilePretty(p.owner.mobile.replace('+91', ''))) + '.</p>') +
+      '</div><div class="scr-foot"><button type="button" class="btn primary" id="wl-go" data-act="wljoin">Tell me when you open</button><button type="button" class="btn ghost" id="wl-skip" data-act="wlnext">' + esc(w.after === 'profile' ? 'Not now' : 'Not now, show me the plan') + '</button></div></div>';
+  },
+
+  plan: function () {
+    var p = prof(), pet = p.pet, plan = C.buildPlan(pet), guest = isGuest();
+    if (!plan) return SCREENS.home();
+    var av = avoidLabels(pet);
+    var h = '<div class="scr"><div class="scr-head"><button type="button" class="btn text" id="plan-edit" data-act="editanswers">Edit answers</button></div><div class="scr-body">' +
+      '<div class="pet-id"><span class="avatar" aria-hidden="true">' + initial(pet) + '</span><div><div class="eyebrow">' + esc(petMeta(pet)) + '</div><h1 id="scr-h" tabindex="-1">' + esc(fill(plan.hasFreshPlan ? '{Pets} plan is ready.' : '{Pets} portions are ready.')) + '</h1></div></div>';
+    h += '<div class="stats"><div class="stat"><b>' + num(plan.kcal) + '</b><span>kcal a day</span></div>' + (plan.hasFreshPlan ? '<div class="stat"><b>' + num(plan.grams) + ' g</b><span>' + (plan.lead.cat === 'fresh' ? 'fresh' : 'frozen') + ' food a day</span></div>' : '<div class="stat"><b>' + kg(pet.weightKg) + ' kg</b><span>' + (pet.weightIsEstimate ? 'estimated weight' : 'weight') + '</span></div>') + '</div>';
+    if (plan.weightIsEstimate) h += '<div class="note">Worked out from a typical weight of <b>' + kg(pet.weightKg) + ' kg</b>, because you weren’t sure. <button type="button" class="linkbtn" id="plan-weight" data-act="editstep" data-step="pet">Add ' + esc(fill('{pets}')) + ' weight</button></div>';
+    if (plan.hasFreshPlan) {
+      var names = plan.lead.cat === 'fresh' ? null : { full: 'Every meal', half: 'Half the bowl', topper: 'Topper' };
+      h += '<div class="lead"><div class="art">' + bowl(plan.lead.color, 48) + '</div><div><div class="eyebrow">Portioned on</div><b>' + esc(plan.lead.name) + '</b><div class="small muted">' + plan.lead.kcal + ' kcal per 100 g' + (av.length ? '. No ' + esc(listText(av, 'or')) + ', as you asked.' : '.') + (plan.lead.cat !== 'fresh' ? ' No fresh recipe fits yet, so this uses a frozen bowl.' : '') + '</div></div></div>';
+      h += '<div class="sec"><h2>Three ways to feed it</h2><div class="plans" role="group" aria-label="Plan options">' + plan.options.map(function (o) {
+        return '<button type="button" class="plan" id="plan-' + o.key + '" aria-pressed="' + (pet.planChoice === o.key ? 'true' : 'false') + '" data-act="plan" data-v="' + o.key + '"><span class="nm"><b>' + esc(names ? names[o.key] : o.label) + '</b>' + (o.key === plan.recommended ? '<span class="tag">Suggested</span>' : '') + '</span><span class="pr">' + inr(o.perDay) + '<small>a day</small></span><span class="ds">' + esc(o.blurb) + ' ' + num(o.grams) + ' g a day, about ' + inr(o.perMonth) + ' a month.</span></button>';
+      }).join('') + '</div>';
+      var full = plan.options[0], rec = plan.options.filter(function (o) { return o.key === plan.recommended; })[0];
+      h += '<p class="small muted">' + (plan.recommended === 'full' ? 'At ' + kg(pet.weightKg) + ' kg, every meal from the kitchen is the simplest way to start.' : 'At ' + kg(pet.weightKg) + ' kg, full fresh is about ' + inr(full.perMonth) + ' a month, so most dogs ' + esc(fill('{pets}')) + ' size start with ' + (rec.key === 'half' ? 'half the bowl' : 'a topper') + '.') + ' Tap one to keep it in mind. Nothing is added to a cart.</p></div>';
+      h += '<p class="vouch">Welcome gift: <code>' + CFG.pricing.voucher.code + '</code> takes ' + CFG.pricing.voucher.percent + '% off your first box, up to ' + inr(CFG.pricing.voucher.cap) + '. Applied at checkout.</p>';
+    } else if (pet.species === 'cat') {
+      h += '<div class="sec"><h2>' + esc(fill('What suits {pet} today')) + '</h2><p class="small muted">Fresh cat recipes are still in the kitchen. Until they are ready, these are portioned to ' + esc(fill('{pets}')) + ' calories' + (av.length ? ' and have no ' + esc(listText(av, 'or')) : '') + '.</p>' + suggestionRows(plan.suggestions, false) + '</div>';
+    } else {
+      h += '<div class="note"><b>No recipe on the launch menu fits ' + esc(fill('{pet}')) + ' yet.</b> ' + (av.length ? 'Everything for this age has ' + esc(listText(av, 'or')) + ' in it. ' : '') + 'You can change the answers or look around.</div>';
+    }
+    if (guest) h += '<button type="button" class="linkbtn" id="plan-save" data-act="auth" data-reason="save" style="align-self:flex-start">Save this plan to my number</button>';
+    h += '</div><div class="scr-foot"><button type="button" class="btn primary" id="plan-home" data-act="planhome">' + esc(fill('Open {pets} home')) + '</button>' +
+      (plan.starterWeek ? '<button type="button" class="btn ghost" id="plan-starter" data-act="starter">Try the starter week · ' + inr(plan.starterWeek.price) + '</button>' : '') + '</div></div>';
+    return h;
+  },
+
+  home: function () {
+    var p = prof(), pet = p.pet, plan = C.buildPlan(pet), guest = isGuest(), res = C.pickedFor(pet), av = avoidLabels(pet);
+    var chosen = plan && plan.options.filter(function (o) { return o.key === pet.planChoice; })[0];
+    var h = '<div class="scr"><div class="home-head"><div class="brand"><span class="mark">' + I.paw + '</span>PetPals</div><button type="button" class="petchip" id="home-pet" data-act="go" data-to="profile" aria-label="' + esc(fill('{Pets} profile')) + '"><span class="avatar" aria-hidden="true">' + initial(pet) + '</span>' + esc(fill('{Pet}')) + '</button></div><div class="scr-body" style="padding-top:20px">' +
+      '<div class="intro"><h1 id="scr-h" tabindex="-1">Good to have you, ' + esc(p.owner.name.trim().split(/\s+/)[0]) + '.</h1><p class="sub">' + esc(fill('Here is what we would cook for {pet}.')) + '</p></div>';
+    if (guest) h += '<div class="banner"><b>You’re browsing as a guest.</b><span class="small">' + esc(fill('{Pets} profile lives only on this phone until you add a number.')) + '</span><button type="button" class="linkbtn" id="home-save" data-act="auth" data-reason="save">Add my number</button></div>';
+    if (p.owner.area === CFG.areaOther) h += '<div class="banner"><b>We don’t deliver to your area yet.</b><span class="small">' + (p.owner.waitlist ? 'You’re on the list for ' + esc(p.owner.waitlist.locality) + '.' : 'Join the list and we’ll message you when we do.') + '</span>' + (p.owner.waitlist ? '' : '<button type="button" class="linkbtn" id="home-wl" data-act="openwl">Join the list</button>') + '</div>';
+    if (plan) h += '<div class="bowlcard on-dark"><div class="eyebrow">' + esc(fill('{Pets} daily bowl')) + '</div><div class="big">' + num(plan.kcal) + ' kcal' + (plan.hasFreshPlan ? ' · ' + num(plan.grams) + ' g' : '') + '</div><p>' + (chosen ? 'You had ' + esc(chosen.label.toLowerCase()) + ' in mind: ' + inr(chosen.perDay) + ' a day.' : plan.hasFreshPlan ? 'From ' + inr(plan.options[plan.options.length - 1].perDay) + ' a day as a topper.' : 'Every pack below shows how much to serve.') + (plan.weightIsEstimate ? ' Based on an estimated weight.' : '') + '</p><button type="button" class="linkbtn" id="home-plan" data-act="go" data-to="plan">See the plan</button></div>';
+    h += '<div class="sec"><div><h2>' + esc(fill('Picked for {pet}')) + '</h2><p class="small muted">' + esc([C.isYoung(pet) ? stageLabel(pet) : stageLabel(pet) + ' ' + pet.species].concat(labelsOf('goals', pet.goals).map(function (x) { return x.toLowerCase(); })).concat(av.map(function (a) { return 'no ' + a; })).join(' · ')) + '</p></div>';
+    var sugg = (plan ? plan.picks : res.picks).slice(0, 4).map(function (x) { return { product: x, grams: plan && x.cat !== 'treats' ? C.displayGrams(C.gramsPerDay(plan.kcalExact, x.kcal)) : null }; });
+    h += sugg.length ? suggestionRows(sugg, true) : '<div class="note">Nothing on the launch menu fits ' + esc(fill('{pets}')) + ' age and foods to avoid yet.</div>';
+    if (res.hidden.length) {
+      h += '<button type="button" class="disc" id="home-hidden" data-act="hidden" aria-expanded="' + (UI.hiddenOpen ? 'true' : 'false') + '"><span>' + res.hidden.length + ' item' + (res.hidden.length > 1 ? 's' : '') + ' hidden for ' + esc(fill('{pet}')) + '</span>' + I.chev + '</button>';
+      if (UI.hiddenOpen) h += '<ul class="small muted">' + res.hidden.map(function (x) { return '<li style="padding:4px 0">' + esc(x.product.name) + ': contains ' + esc(listText(x.allergens, 'and')) + '</li>'; }).join('') + '</ul>';
+    }
+    h += '</div></div>' + tabbar('home') + '</div>';
+    return h;
+  },
+
+  profile: function () {
+    var p = prof(), pet = p.pet, o = p.owner, plan = C.buildPlan(pet), guest = isGuest(), av = avoidLabels(pet), list = steps();
+    function card(title, stepId, rows) {
+      return '<div class="pcard"><div class="hd"><b>' + esc(title) + '</b><button type="button" class="linkbtn" id="edit-' + stepId + '" data-act="editstep" data-step="' + stepId + '" aria-label="Edit ' + esc(title.toLowerCase()) + '">Edit</button></div><dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl></div>';
+    }
+    var h = '<div class="scr"><div class="scr-head"><button type="button" class="ibtn" id="nav-back" data-act="back" aria-label="Back to home">' + backIcon() + '</button></div><div class="scr-body">' +
+      '<div class="pet-id"><span class="avatar" aria-hidden="true">' + initial(pet) + '</span><div><div class="eyebrow">' + esc(C.cap(pet.species)) + ' profile</div><h1 id="scr-h" tabindex="-1">' + esc(fill('{Pet}')) + '</h1></div></div>';
+    if (plan) h += '<div class="bowlcard on-dark"><div class="eyebrow">Daily target</div><div class="big">' + num(plan.kcal) + ' kcal' + (plan.hasFreshPlan ? ' · ' + num(plan.grams) + ' g' : '') + '</div>' + (plan.weightIsEstimate ? '<p>Based on an estimated weight.</p>' : '') + '<button type="button" class="linkbtn" id="prof-plan" data-act="go" data-to="plan">See the plan</button></div>';
+    h += card('About ' + fill('{pet}'), 'pet', [['Breed', C.breedLabel(pet.species, pet.breed) || 'Not set'], ['Age', stageLabel(pet)], ['Weight', kg(pet.weightKg) + ' kg' + (pet.weightIsEstimate ? ' (estimate)' : '')]]);
+    if (list.some(function (s) { return s.id === 'build'; })) h += card('Build', 'build', [['Shape', labelsOf('bodyShape', pet.bodyShape ? [pet.bodyShape] : []).join('') || 'Not set'], ['Activity', labelsOf('activity', pet.activity ? [pet.activity] : []).join('') || 'Not set']]);
+    h += card('Food and health', 'food-health', [['Avoids', av.length ? C.cap(listText(av, 'and')) : pet.avoidNone ? 'Nothing' : 'Not answered'], ['Working on', labelsOf('goals', pet.goals).join(', ') || 'Not answered'], ['Eats today', labelsOf('currentFood', pet.currentFood).join(', ') || 'Not answered']]);
+    h += card('Pet parent', 'parent', [['Name', o.name], ['Mobile', guest ? 'Not added' : '+91 ' + mobilePretty(o.mobile.replace('+91', ''))], ['Area', o.area === CFG.areaOther ? 'Outside our delivery areas' : o.area + ', ' + CFG.city], ['WhatsApp', guest ? 'Asked when you add a number' : o.whatsappOptIn ? 'On since ' + new Date(o.whatsappOptInAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Off']]);
+    h += guest ? '<button type="button" class="btn primary" id="prof-save" data-act="auth" data-reason="save">Add my number</button><button type="button" class="btn ghost" id="prof-out" data-act="signout">Clear this phone and start again</button>'
+      : '<button type="button" class="btn ghost" id="prof-out" data-act="signout">Sign out</button>';
+    return h + '</div>' + tabbar('profile') + '</div>';
+  }
+};
+function suggestionRows(items, withAdd) {
+  return '<div>' + items.map(function (s) {
+    var x = s.product, sz = x.sizes[Math.min(1, x.sizes.length - 1)];
+    return '<div class="prow"><div class="art">' + bowl(x.color, 48) + '</div><div><div class="eyebrow" style="font-size:10.5px">' + esc(x.tag) + '</div><b>' + esc(x.name) + '</b><div class="small muted">' + (s.grams ? 'About ' + num(s.grams) + ' g a day · ' : '') + inr(sz[2]) + ' for ' + esc(sz[0]) + '</div></div>' +
+      (withAdd ? '<button type="button" class="add" id="add-' + x.id + '" data-act="add" data-id="' + x.id + '" aria-label="Add ' + esc(x.name) + '">ADD</button>' : '<span></span>') + '</div>';
+  }).join('') + '</div>';
+}
+function tabbar(cur) {
+  var pet = prof().pet;
+  return '<nav class="tabbar" aria-label="Main"><button type="button" id="tab-home" data-act="go" data-to="home"' + (cur === 'home' ? ' aria-current="page"' : '') + '>' + I.home + 'Home</button><button type="button" id="tab-profile" data-act="go" data-to="profile"' + (cur === 'profile' ? ' aria-current="page"' : '') + '>' + I.paw + esc(fill('{Pet}')) + '</button></nav>';
+}
+function sheetHTML() {
+  var s = UI.sheet; if (!s) return '';
+  var p = prof(), body = '';
+  if (s.type === 'weight') {
+    var q = s.q, nm = q.breedName ? 'a ' + q.breedName : 'a ' + p.pet.species;
+    body = '<h2 id="sheet-h">' + kg(q.kg) + ' kg for ' + esc(nm) + '?</h2><p class="muted">' + (q.breedName ? esc(q.breedName) + 's usually weigh ' : C.cap(p.pet.species) + 's usually weigh ') + kg(q.typicalMin) + ' to ' + kg(q.typicalMax) + ' kg as adults. If ' + kg(q.kg) + ' kg is right, we’ll use it.</p>' +
+      '<button type="button" class="btn primary" id="sheet-yes" data-act="weightyes" data-sheetfocus>Yes, ' + kg(q.kg) + ' kg is right</button><button type="button" class="btn ghost" id="sheet-no" data-act="closesheet">Change the weight</button>';
+  } else if (s.type === 'conflict') {
+    var saved = DB.accounts[s.mobile];
+    body = '<h2 id="sheet-h">This number already has a profile.</h2><p class="muted">+91 ' + esc(mobilePretty(s.mobile)) + ' has a saved profile for ' + esc(saved.pet.name) + '. Which one should we keep?</p>' +
+      '<button type="button" class="btn primary" id="sheet-keep" data-act="conflict" data-v="saved" data-sheetfocus>Keep ' + esc(saved.pet.name) + '’s saved profile</button><button type="button" class="btn ghost" id="sheet-new" data-act="conflict" data-v="guest">Replace it with ' + esc(fill('{pets}')) + ' answers</button>';
+  } else if (s.type === 'starter') {
+    body = '<div class="eyebrow">Starter week</div><h2 id="sheet-h">Seven bowls for ' + inr(CFG.pricing.starterWeek) + '</h2><p class="muted">Seven 250 g bowls across three recipes, with a day-by-day switching guide. The lowest-risk way to see whether ' + esc(fill('{pet}')) + ' takes to fresh food.</p>' +
+      '<button type="button" class="btn primary" id="sheet-add" data-act="add" data-id="' + CFG.pricing.starterWeekProductId + '" data-sheetfocus>Add to cart</button><button type="button" class="btn ghost" id="sheet-no" data-act="closesheet">Not now</button>';
+  }
+  return '<div class="sheet-wrap"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">' + body + '</div></div>';
+}
+
+/* =========================================================
+   Rendering
+   ========================================================= */
+function render(freshScreen) {
+  var ae = document.activeElement, keep = ae && app.contains(ae) && ae.id ? { id: ae.id, s: null, e: null } : null;
+  if (keep && ae.tagName === 'INPUT') { try { keep.s = ae.selectionStart; keep.e = ae.selectionEnd; } catch (_) {} }
+  var sb = $('.scr-body', app), top = sb ? sb.scrollTop : 0;
+  app.innerHTML = SCREENS[UI.screen]() + sheetHTML();
+  var scr = $('.scr', app);
+  if (UI.sheet && scr) scr.setAttribute('inert', '');
+  if (freshScreen) { var t = $('[data-autofocus]', app) || $('#scr-h', app); if (t) t.focus({ preventScroll: true }); }
+  else {
+    sb = $('.scr-body', app); if (sb) sb.scrollTop = top;
+    var el = UI.sheet ? $('[data-sheetfocus]', app) : keep && document.getElementById(keep.id);
+    if (el) { restoring = true; el.focus({ preventScroll: true }); restoring = false; if (keep && keep.s != null && el.id === keep.id) { try { el.setSelectionRange(keep.s, keep.e); } catch (_) {} } }
+  }
+  renderPanel();
+}
+function go(screen) { UI.screen = screen; UI.sheet = null; UI.breedOpen = false; render(true); }
+function focusField(fid) { var el = $('[data-field="' + fid + '"] input:not([disabled]), [data-field="' + fid + '"] button', app); if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'center' }); } }
+
+/* =========================================================
+   Routing: where a session belongs right now
+   ========================================================= */
+function boot() {
+  DB = load() || freshDB(); resetUI();
+  document.body.dataset.platform = DB.prefs.platform;
+  if (!prof()) { DB.session = null; go('welcome'); return; }
+  resume();
+}
+function resume() {
+  var p = prof();
+  if (p.owner.onboarding.status === 'complete') { go('home'); return; }
+  var s = C.firstIncompleteStep(steps(), p.owner.onboarding);
+  if (s) enterStep(s.id); else finishOnboarding();
+}
+
+/* ---------- Sign in ---------- */
+function startAuth(reason) {
+  UI.authReason = reason; UI.authFrom = UI.screen === 'mobile' || UI.screen === 'otp' ? UI.authFrom : UI.screen;
+  UI.mobileErr = null; UI.convertWhatsapp = !!DB.prefs.whatsappDefault;
+  go('mobile'); viewStep('mobile');
+}
+function sendCode() {
+  var e = C.validateMobile(UI.mobileDraft);
+  UI.mobileErr = e;
+  if (e) { reportError('mobile', 'mobile', e.code); patch(); $('#mobile-in').focus(); return; }
+  UI.mobile = C.normalizeMobile(UI.mobileDraft);
+  track('onboarding_step_completed', { stepId: 'mobile', ms: msOnStep() });
+  startOtp();
+}
+function startOtp() {
+  UI.otp = ['', '', '', '']; UI.otpErr = null; UI.otpAttempts = 0; UI.otpLocked = false; UI.otpHint = false;
+  go('otp'); viewStep('code'); startResend();
+  clearTimeout(hintTimer); hintTimer = setTimeout(function () { if (UI.screen === 'otp') { UI.otpHint = true; patch(); } }, 1500);
+}
+function startResend() {
+  clearInterval(resendTimer); UI.resendLeft = CFG.otp.resendSeconds; patch();
+  resendTimer = setInterval(function () { UI.resendLeft--; if (UI.screen === 'otp') patch(); if (UI.resendLeft <= 0) clearInterval(resendTimer); }, 1000);
+}
+function verify() {
+  if (UI.otpLocked) return;
+  var code = UI.otp.join('');
+  if (code.length < CFG.otp.length) { UI.otpErr = { code: 'code_incomplete', message: 'Enter all 4 digits.' }; reportError('code', 'code', 'code_incomplete'); patch(); focusOtp(); return; }
+  if (code !== CFG.otp.demoCode) {
+    UI.otpAttempts++; UI.otp = ['', '', '', ''];
+    if (UI.otpAttempts >= CFG.otp.maxAttempts) { UI.otpLocked = true; UI.otpErr = { code: 'code_locked', message: 'Too many tries. Get a new code to carry on.' }; clearInterval(resendTimer); UI.resendLeft = 0; }
+    else UI.otpErr = { code: 'code_wrong', message: 'That code didn’t match. Check the message and try again.' };
+    UI.reported = {}; reportError('code', 'code', UI.otpErr.code);
+    render(); if (UI.otpLocked) { var r = $('#otp-resend'); if (r) r.focus(); } else focusOtp();
+    return;
+  }
+  clearInterval(resendTimer); clearTimeout(hintTimer);
+  track('onboarding_step_completed', { stepId: 'code', ms: msOnStep() });
+  afterAuth(UI.mobile);
+}
+function focusOtp() { for (var i = 0; i < 4; i++) { if (!UI.otp[i]) { var el = $('#otp-' + i); if (el) el.focus(); return; } } var l = $('#otp-3'); if (l) l.focus(); }
+function afterAuth(m) {
+  var existing = DB.accounts[m], guest = isGuest() ? DB.guest : null;
+  var guestHasData = !!guest && guest.owner.onboarding.status !== 'not_started';
+  if (guestHasData && existing && existing.owner.onboarding.status === 'complete') { UI.sheet = { type: 'conflict', mobile: m }; render(); return; }
+  if (guestHasData) { adoptGuest(m); return; }
+  if (!existing) { var o = C.newOwner(DB.prefs.whatsappDefault); o.mobile = C.toE164(m); DB.accounts[m] = { owner: o, pet: C.newPet(o.id) }; }
+  DB.guest = null; DB.session = { mode: 'user', mobile: m }; save();
+  landAfterAuth(existing && existing.owner.onboarding.status === 'complete' ? 'Welcome back, ' + existing.owner.name + '.' : null);
+}
+function adoptGuest(m) {
+  var acct = DB.guest; acct.owner.mobile = C.toE164(m);
+  acct.owner.whatsappOptIn = !!UI.convertWhatsapp; acct.owner.whatsappOptInAt = UI.convertWhatsapp ? new Date().toISOString() : null;
+  if (acct.owner.waitlist) delete acct.owner.waitlist.mobile;
+  DB.accounts[m] = acct; DB.guest = null; DB.session = { mode: 'user', mobile: m }; save();
+  landAfterAuth(C.fill('{Pets} profile is saved to your number.', acct.pet));
+}
+function landAfterAuth(msg) {
+  var p = prof(), reason = UI.authReason, from = UI.authFrom;
+  if (p.owner.onboarding.status !== 'complete') { resume(); return; }
+  go(from === 'plan' || from === 'profile' ? from : 'home');
+  toast(reason === 'cart' ? 'Signed in. Cart and checkout come in the next build.' : msg || 'Signed in.');
+}
+function startGuest() {
+  if (!DB.guest) { var o = C.newOwner(false); DB.guest = { owner: o, pet: C.newPet(o.id) }; }
+  DB.session = { mode: 'guest' }; save(); resume();
+}
+function signOut() { if (isGuest()) DB.guest = null; DB.session = null; save(); resetUI(); go('welcome'); }
+
+/* ---------- Step engine: knows nothing about individual steps or fields ---------- */
+function curStep() { return C.STEPS[UI.stepId]; }
+function enterStep(id, opts) {
+  var p = prof(), ob = p.owner.onboarding;
+  UI.stepId = id; UI.edit = !!(opts && opts.edit); UI.errors = {}; UI.weightRaw = null; UI.breedOpen = false; UI.breedQuery = '';
+  if (!UI.edit) {
+    if (!ob.startedAt) { ob.status = 'in_progress'; ob.startedAt = new Date().toISOString(); ob.flowVersion = flow().version; save(); track('onboarding_started', { entry: isGuest() ? 'guest' : 'mobile' }); }
+    if (!UI.revisit) { ob.lastStep = id; save(); }
+  }
+  go('step');
+  if (!UI.edit) viewStep(id);
+}
+function continueStep() {
+  var p = prof(), st = curStep(), ctx = { guest: isGuest() };
+  if (st.fields.indexOf('weightKg') !== -1) ctx.weightRaw = p.pet.weightIsEstimate ? '' : (UI.weightRaw != null ? UI.weightRaw : (p.pet.weightKg != null ? String(p.pet.weightKg) : ''));
+  var errors = C.validateStep(st, p, ctx), ids = C.fieldsFor(st, ctx).filter(function (f) { return errors[f]; });
+  UI.errors = errors;
+  if (ids.length) { if (!UI.edit) ids.forEach(function (f) { reportError(st.id, f, errors[f].code); }); render(); focusField(ids[0]); return; }
+  if (st.fields.indexOf('weightKg') !== -1) {
+    var q = C.weightPlausibility(p.pet), sig = [p.pet.species, p.pet.breed, p.pet.lifeStage, p.pet.weightKg].join('|');
+    if (q && p.pet.weightConfirmed !== sig) { UI.sheet = { type: 'weight', q: q, sig: sig }; render(); return; }
+  }
+  completeStep();
+}
+function completeStep() {
+  var p = prof(), st = curStep(), ob = p.owner.onboarding, o = p.owner;
+  if (!isGuest() && st.fields.indexOf('whatsappOptIn') !== -1) { if (o.whatsappOptIn && !o.whatsappOptInAt) o.whatsappOptInAt = new Date().toISOString(); if (!o.whatsappOptIn) o.whatsappOptInAt = null; }
+  var needWaitlist = st.fields.indexOf('area') !== -1 && o.area === CFG.areaOther && !o.waitlist;
+  if (o.area !== CFG.areaOther) o.waitlist = null;
+  if (UI.edit) { save(); UI.edit = false; if (needWaitlist) { openWaitlist('profile'); return; } go('profile'); toast('Saved.'); return; }
+  if (ob.done.indexOf(st.id) === -1) ob.done.push(st.id);
+  ob.skipped = ob.skipped.filter(function (x) { return x !== st.id; });
+  save();
+  var x = { stepId: st.id, ms: msOnStep() }; if (UI.revisit) x.revisit = true; track('onboarding_step_completed', x);
+  if (needWaitlist) { openWaitlist('advance'); return; }
+  advance();
+}
+function skipStep() {
+  var p = prof(), st = curStep(), ob = p.owner.onboarding;
+  C.applySkip(st, p);
+  if (ob.skipped.indexOf(st.id) === -1) ob.skipped.push(st.id);
+  ob.done = ob.done.filter(function (x) { return x !== st.id; });
+  save();
+  var x = { stepId: st.id, ms: msOnStep() }; if (UI.revisit) x.revisit = true; track('onboarding_step_skipped', x);
+  advance();
+}
+function advance() {
+  var list = steps(), i = list.map(function (s) { return s.id; }).indexOf(UI.stepId);
+  if (i > -1 && i < list.length - 1) enterStep(list[i + 1].id); else finishOnboarding();
+}
+function finishOnboarding() {
+  var ob = prof().owner.onboarding;
+  ob.status = 'complete'; if (!ob.completedAt) ob.completedAt = new Date().toISOString(); save();
+  var revisit = UI.revisit; UI.revisit = false;
+  go('plan');
+  var plan = C.buildPlan(prof().pet), x = { hasFreshPlan: !!(plan && plan.hasFreshPlan) }; if (revisit) x.revisit = true;
+  track('plan_revealed', x);
+}
+function openWaitlist(after) { UI.wl = { locality: '', mobile: '', done: false, err: {}, after: after }; go('waitlist'); }
+function joinWaitlist() {
+  var w = UI.wl, p = prof(); w.err = {};
+  if (!w.locality.trim()) w.err.locality = { message: 'Enter your area or pin code.' };
+  if (isGuest()) { var e = C.validateMobile(w.mobile); if (e) w.err.mobile = e; }
+  if (w.err.locality || w.err.mobile) { patch(); (w.err.locality ? $('#wl-locality') : $('#wl-mobile')).focus(); return; }
+  p.owner.waitlist = { locality: w.locality.trim(), at: new Date().toISOString() };
+  if (isGuest()) p.owner.waitlist.mobile = C.toE164(C.normalizeMobile(w.mobile));
+  save(); w.done = true; render(true);
+}
+function afterWaitlist() { if (UI.wl.after === 'profile') go('profile'); else if (UI.wl.after === 'home') go('home'); else advance(); }
+
+/* ---------- Answers ---------- */
+function setField(fid, value) {
+  var f = C.FIELDS[fid], p = prof(), pet = p.pet, obj = p[f.target];
+  obj[f.key] = value; delete UI.errors[fid];
+  if (fid === 'species') {
+    pet.breed = ''; UI.breedQuery = '';
+    if (value === 'cat' && pet.lifeStage === 'puppy') pet.lifeStage = 'kitten';
+    if (value === 'dog' && pet.lifeStage === 'kitten') pet.lifeStage = 'puppy';
+    if (value === 'cat') { delete pet.bodyShape; delete pet.activity; }
+  }
+  if ((fid === 'species' || fid === 'lifeStage' || fid === 'breed') && pet.weightIsEstimate) pet.weightKg = C.estimateWeightKg(pet);
+  if (fid === 'whatsappOptIn') p.owner.whatsappOptInAt = value ? new Date().toISOString() : null;
+  save();
+}
+function back() {
+  var list, i;
+  switch (UI.screen) {
+    case 'mobile': go(prof() ? UI.authFrom : 'welcome'); break;
+    case 'otp': clearInterval(resendTimer); clearTimeout(hintTimer); go('mobile'); viewStep('mobile'); break;
+    case 'step':
+      if (UI.edit) { UI.edit = false; go('profile'); break; }
+      list = steps(); i = list.map(function (s) { return s.id; }).indexOf(UI.stepId);
+      if (i > 0) enterStep(list[i - 1].id);
+      else if (UI.revisit) { UI.revisit = false; go('plan'); }
+      else if (isGuest()) go('welcome');
+      break;
+    case 'waitlist': if (UI.wl.after === 'advance') enterStep(UI.stepId); else if (UI.wl.after === 'home') go('home'); else enterStep('parent', { edit: true }); break;
+    case 'profile': go('home'); break;
+  }
+}
+
+/* =========================================================
+   Events
+   ========================================================= */
+app.addEventListener('pointerdown', function (e) { if (e.target.closest('[data-keepfocus]')) e.preventDefault(); });
+app.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  var d = el.dataset, p = prof(), pet = p && p.pet;
+  switch (d.act) {
+    case 'auth': if (UI.screen === 'plan' && d.reason === 'save') track('plan_cta_clicked', { cta: 'save_plan' }); startAuth(d.reason); break;
+    case 'guest': startGuest(); break;
+    case 'back': back(); break;
+    case 'sendcode': sendCode(); break;
+    case 'verify': verify(); break;
+    case 'resend': UI.otp = ['', '', '', '']; UI.otpErr = null; UI.otpAttempts = 0; UI.otpLocked = false; render(); startResend(); focusOtp(); toast('New code sent.'); break;
+    case 'otpfill': UI.otp = CFG.otp.demoCode.split(''); UI.otpErr = null; render(); verify(); break;
+    case 'convwa': UI.convertWhatsapp = !UI.convertWhatsapp; render(); break;
+    case 'continue': continueStep(); break;
+    case 'skip': skipStep(); break;
+    case 'set': setField(d.fid, d.v); render(); break;
+    case 'toggle': {
+      var f = C.FIELDS[d.fid], next = C.toggleChoice({ values: pet[f.key], none: !!pet[f.key + 'None'] }, d.v);
+      pet[f.key] = next.values; if (f.noneLabel) pet[f.key + 'None'] = next.none;
+      if (f.otherValue && next.values.indexOf(f.otherValue) === -1) pet[f.key + 'Other'] = '';
+      save(); render();
+      if (f.otherValue && d.v === f.otherValue && next.values.indexOf(f.otherValue) !== -1) { var oi = $('#f-' + d.fid + '-otext'); if (oi) oi.focus(); }
+      break;
+    }
+    case 'switch': setField(d.fid, !fieldValue(d.fid)); render(); break;
+    case 'pickbreed': UI.breedOpen = false; UI.breedActive = -1; UI.breedQuery = ''; setField('breed', d.v); render(); if (el.tagName === 'LI') { var bi = $('#f-breed'); if (bi) { restoring = true; bi.focus(); restoring = false; } } break;
+    case 'unsure':
+      pet.weightIsEstimate = !pet.weightIsEstimate; UI.weightRaw = null; delete UI.errors.weightKg;
+      pet.weightKg = pet.weightIsEstimate ? C.estimateWeightKg(pet) : null; save(); render(); break;
+    case 'weightyes': pet.weightConfirmed = UI.sheet.sig; UI.sheet = null; save(); completeStep(); break;
+    case 'closesheet': closeSheet(); break;
+    case 'conflict':
+      if (d.v === 'guest') { UI.sheet = null; adoptGuest(UI.mobile); }
+      else { DB.guest = null; DB.session = { mode: 'user', mobile: UI.mobile }; save(); UI.sheet = null; landAfterAuth('Welcome back, ' + prof().owner.name + '.'); }
+      break;
+    case 'plan': pet.planChoice = pet.planChoice === d.v ? null : d.v; save(); render(); break;
+    case 'planhome': track('plan_cta_clicked', { cta: 'open_home' }); go('home'); break;
+    case 'starter': track('plan_cta_clicked', { cta: 'starter_week' }); UI.sheet = { type: 'starter' }; render(); break;
+    case 'editanswers': UI.revisit = true; enterStep(steps()[0].id); break;
+    case 'editstep': enterStep(d.step, { edit: true }); break;
+    case 'add':
+      UI.sheet = null;
+      if (isGuest()) startAuth('cart');
+      else { render(); toast(p.owner.area === CFG.areaOther ? 'We don’t deliver to your area yet.' : 'Cart and checkout come in the next build.'); }
+      break;
+    case 'hidden': UI.hiddenOpen = !UI.hiddenOpen; render(); break;
+    case 'go': go(d.to); break;
+    case 'openwl': openWaitlist('home'); break;
+    case 'wljoin': joinWaitlist(); break;
+    case 'wlnext': afterWaitlist(); break;
+    case 'signout': signOut(); break;
+  }
+});
+function closeSheet() { var was = UI.sheet; UI.sheet = null; render(); if (was && was.type === 'weight') { var w = $('#f-weightKg'); if (w) { w.focus(); w.select(); } } else if (was && was.type === 'starter') { var s = $('#plan-starter'); if (s) s.focus(); } }
+
+app.addEventListener('input', function (e) {
+  var el = e.target, p = prof(), pet = p && p.pet;
+  if (el.id === 'mobile-in') { UI.mobileDraft = C.normalizeMobile(el.value); el.value = mobilePretty(UI.mobileDraft); UI.mobileErr = null; patch(); }
+  else if (el.dataset.otp != null) {
+    var i = +el.dataset.otp, digits = el.value.replace(/\D/g, '');
+    if (digits.length > 1) { for (var j = 0; j < 4; j++) { UI.otp[j] = digits[j] || ''; var bx = $('#otp-' + j); if (bx) bx.value = UI.otp[j]; } }
+    else { UI.otp[i] = digits; el.value = digits; }
+    UI.otpErr = null; patch();
+    if (UI.otp.join('').length === 4) verify(); else if (digits) focusOtp();
+  }
+  else if (el.id === 'f-breed') { UI.breedQuery = el.value; UI.breedOpen = true; UI.breedActive = -1; setField('breed', el.value.trim()); patch(); }
+  else if (el.id === 'f-weightKg') {
+    UI.weightRaw = el.value; var w = C.parseWeight(el.value);
+    pet.weightKg = typeof w === 'number' && !isNaN(w) && w >= CFG.weight.minKg && w <= CFG.weight.maxKg ? w : null;
+    delete UI.errors.weightKg; save(); patch();
+  }
+  else if (el.dataset.fid) { setField(el.dataset.fid, el.value); patch(); }
+  else if (el.dataset.other) { pet[C.FIELDS[el.dataset.other].key + 'Other'] = el.value; save(); }
+  else if (el.dataset.wl === 'locality') { UI.wl.locality = el.value; delete UI.wl.err.locality; patch(); }
+  else if (el.dataset.wl === 'mobile') { UI.wl.mobile = C.normalizeMobile(el.value); el.value = mobilePretty(UI.wl.mobile); delete UI.wl.err.mobile; patch(); }
+});
+function openBreeds(e) { if (e.target.id === 'f-breed' && !UI.breedOpen && !restoring) { UI.breedOpen = true; UI.breedQuery = ''; UI.breedActive = -1; patch(); } }
+app.addEventListener('focusin', openBreeds);
+app.addEventListener('click', openBreeds);
+/* Validate a field when the owner leaves it. */
+app.addEventListener('focusout', function (e) {
+  var el = e.target;
+  if (el.id === 'f-breed') { UI.breedOpen = false; UI.breedActive = -1; patch(); return; }
+  if (UI.screen !== 'step' || el.tagName !== 'INPUT' || !el.dataset.fid || !prof()) return;
+  var fid = el.dataset.fid, err = C.validateField(fid, prof(), { weightRaw: fid === 'weightKg' ? el.value : undefined });
+  if (fid === 'weightKg' && err && err.code === 'required') err = null; // empty is only an error on Continue
+  if (err) { UI.errors[fid] = err; if (!UI.edit) reportError(UI.stepId, fid, err.code); } else delete UI.errors[fid];
+  patch();
+});
+app.addEventListener('keydown', function (e) {
+  var el = e.target;
+  if (e.key === 'Escape' && UI.sheet && UI.sheet.type !== 'conflict') { closeSheet(); return; }
+  if (el.id === 'f-breed') {
+    var list = C.searchBreeds(prof().pet.species, UI.breedQuery);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); UI.breedOpen = true; if (list.length) UI.breedActive = (UI.breedActive + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length; patch(); var on = $('.bl li.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); return; }
+    if (e.key === 'Enter' && UI.breedOpen && UI.breedActive >= 0 && list[UI.breedActive]) { e.preventDefault(); UI.breedOpen = false; setField('breed', list[UI.breedActive].id); UI.breedActive = -1; UI.breedQuery = ''; render(); return; }
+    if (e.key === 'Escape' && UI.breedOpen) { UI.breedOpen = false; UI.breedActive = -1; patch(); return; }
+  }
+  if (el.dataset && el.dataset.otp != null && e.key === 'Backspace' && !el.value) { var prev = $('#otp-' + (+el.dataset.otp - 1)); if (prev) { UI.otp[+el.dataset.otp - 1] = ''; prev.value = ''; prev.focus(); } return; }
+  if (e.key === 'Enter' && el.tagName === 'INPUT') {
+    e.preventDefault();
+    if (el.id === 'mobile-in') sendCode();
+    else if (el.dataset.otp != null) verify();
+    else if (UI.screen === 'waitlist') joinWaitlist();
+    else if (UI.screen === 'step') { el.blur(); continueStep(); }
+  }
+});
+
+/* =========================================================
+   Test tools panel
+   ========================================================= */
+var PRESETS = {
+  bruno: { label: 'Bruno, 28 kg Labrador', sub: 'Egg allergy, joints. Half fresh is suggested.', owner: { name: 'Priya', area: 'HSR Layout' }, pet: { species: 'dog', name: 'Bruno', breed: 'labrador', lifeStage: 'adult', weightKg: 28, avoid: ['egg'], goals: ['joints'], currentFood: ['kibble'] } },
+  coco: { label: 'Coco, 6 kg Shih Tzu', sub: 'No chicken. Full fresh on the sardine recipe; no starter week.', owner: { name: 'Arjun', area: 'Indiranagar' }, pet: { species: 'dog', name: 'Coco', breed: 'shih-tzu', lifeStage: 'adult', weightKg: 6, avoid: ['chicken'], goals: ['coat'], currentFood: ['home'] } },
+  rocky: { label: 'Rocky, Rottweiler, weight not sure', sub: 'Uses a typical 45 kg, flagged as an estimate. Topper is suggested.', owner: { name: 'Meera', area: 'Whitefield' }, pet: { species: 'dog', name: 'Rocky', breed: 'rottweiler', lifeStage: 'adult', weightKg: 45, weightIsEstimate: true, avoid: [], avoidNone: true, goals: ['weight'], currentFood: ['kibble', 'home'] } },
+  mishti: { label: 'Mishti, 4 kg cat', sub: 'No fresh plan: calories and suitable frozen, packaged and treats.', owner: { name: 'Sana', area: 'Koramangala' }, pet: { species: 'cat', name: 'Mishti', breed: 'indie', lifeStage: 'adult', weightKg: 4, avoid: ['fish'], goals: [], currentFood: ['wet'] } }
+};
+function usePreset(key) {
+  var pr = PRESETS[key], o = C.newOwner(false), pet = C.newPet(o.id), k;
+  for (k in pr.owner) o[k] = pr.owner[k];
+  for (k in pr.pet) pet[k] = Array.isArray(pr.pet[k]) ? pr.pet[k].slice() : pr.pet[k];
+  var now = new Date().toISOString(), ids = C.stepsFor(flow().id, pet).map(function (s) { return s.id; });
+  o.onboarding = { status: 'complete', lastStep: ids[ids.length - 1], startedAt: now, completedAt: now, flowVersion: flow().version, done: ids, skipped: [] };
+  DB.guest = { owner: o, pet: pet }; DB.session = { mode: 'guest' }; save(); resetUI();
+  go('plan'); track('plan_revealed', { hasFreshPlan: !!C.buildPlan(pet).hasFreshPlan, preset: true });
+}
+function renderPanel() {
+  document.getElementById('plat-ios').setAttribute('aria-pressed', DB.prefs.platform === 'ios');
+  document.getElementById('plat-android').setAttribute('aria-pressed', DB.prefs.platform === 'android');
+  if (!document.body.classList.contains('panel-open')) return;
+  var tab = UI.panelTab, p = prof(), keepScroll = $('.pbody', panel) ? $('.pbody', panel).scrollTop : 0, ae = document.activeElement, keepId = ae && panel.contains(ae) ? ae.id : null;
+  function tb(id, label) { return '<button type="button" role="tab" id="ptab-' + id + '" aria-selected="' + (tab === id) + '" data-tab="' + id + '">' + label + '</button>'; }
+  var h = '<div class="ptabs" role="tablist">' + tb('test', 'Test') + tb('events', 'Events (' + DB.events.length + ')') + tb('data', 'Stored data') + '</div><div class="pbody" role="tabpanel">';
+  if (tab === 'test') {
+    function act(id, label, sub, pressed) { return '<button type="button" class="pact" id="pa-' + id + '" data-pact="' + id + '"' + (pressed != null ? ' aria-pressed="' + pressed + '"' : '') + '><b>' + esc(label) + '</b><span>' + esc(sub) + '</span></button>'; }
+    h += '<div class="pnote">Sign-in code is <code>' + CFG.otp.demoCode + '</code>. Everything is stored in this browser only; nothing is sent anywhere.</div>' +
+      '<div class="pgroup"><h3>Scenarios</h3>' +
+      act('new', 'New install', 'Signs out and clears the guest profile. Start from the welcome screen.') +
+      act('returning', 'Returning customer', 'Fills in 98765 43210, which has a finished profile. Expect home, not onboarding.') +
+      act('reopen', 'Close and reopen the app', 'Reloads from stored data. Expect the same step with the same answers.') + '</div>' +
+      '<div class="pgroup"><h3>Jump to a plan reveal</h3>' + Object.keys(PRESETS).map(function (k) { return act('preset-' + k, PRESETS[k].label, PRESETS[k].sub); }).join('') + '</div>' +
+      '<div class="pgroup"><h3>Flow configuration</h3>' + Object.keys(C.FLOWS).map(function (k) { var f = C.FLOWS[k]; return act('flow-' + k, f.label, f.steps.join(' → ') + ' · ' + f.version, DB.prefs.flow === k); }).join('') + '</div>' +
+      '<div class="pgroup"><h3>WhatsApp updates default (undecided)</h3>' + act('wa-off', 'Off until the owner turns it on', 'Consent is an explicit tap.', !DB.prefs.whatsappDefault) + act('wa-on', 'On, as in the designs', 'Consent is recorded when the owner continues.', !!DB.prefs.whatsappDefault) + '</div>' +
+      '<div class="pgroup"><h3>Worth trying</h3><ul class="ptry"><li>A wrong code three times, then Resend.</li><li>Guest to plan, then “Save this plan to my number” with 98765 43210.</li><li>Area “Somewhere else”.</li><li>28 kg for a Pomeranian.</li><li>Weight “Not sure” with and without a breed.</li><li>“None”, then another chip, on foods to avoid.</li><li>Skip step 3, then check the plan still appears.</li><li>Leave mid-step, then “Close and reopen the app”.</li><li>Keyboard only: Tab, Enter, Space, arrows in the breed list.</li></ul></div>' +
+      '<div class="pgroup">' + act('wipe', 'Wipe everything', 'Clears accounts, the guest profile and the event log.') + '</div>';
+  } else if (tab === 'events') {
+    h += '<div class="pnote">Events carry the flow version and step id, never what was typed. <code>onboarding_abandoned</code> is derived on the server (started, not completed within a set time), so the app never sends it.</div>' +
+      (DB.events.length ? '<button type="button" class="pact" id="pa-clearev" data-pact="clearev"><b>Clear the log</b></button>' : '<p class="muted">No events yet. Start the flow.</p>') +
+      '<div>' + DB.events.slice().reverse().map(function (ev) {
+        var rest = []; for (var k in ev) if (k !== 'name' && k !== 'at') rest.push(k + ': ' + ev[k]);
+        return '<div class="ev"><code>' + esc(ev.name) + '</code><small>' + esc(new Date(ev.at).toLocaleTimeString('en-IN')) + ' · ' + esc(rest.join(' · ')) + '</small></div>';
+      }).join('') + '</div>';
+  } else {
+    h += '<div class="pnote">What the database will hold for this session, and the step list the screens are built from.</div>' +
+      '<div class="pgroup"><h3>Session</h3><pre class="json">' + esc(JSON.stringify(DB.session, null, 2)) + '</pre></div>' +
+      '<div class="pgroup"><h3>Owner</h3><pre class="json">' + esc(JSON.stringify(p ? p.owner : null, null, 2)) + '</pre></div>' +
+      '<div class="pgroup"><h3>Pet</h3><pre class="json">' + esc(JSON.stringify(p ? p.pet : null, null, 2)) + '</pre></div>' +
+      '<div class="pgroup"><h3>Flow in use</h3><pre class="json">' + esc(JSON.stringify({ flow: flow(), steps: flow().steps.map(function (id) { var s = C.STEPS[id]; return { id: s.id, title: s.title, fields: s.fields, skippable: s.skippable, appliesTo: s.appliesTo }; }) }, null, 2)) + '</pre></div>';
+  }
+  panel.innerHTML = h + '</div>';
+  $('.pbody', panel).scrollTop = keepScroll;
+  if (keepId && document.getElementById(keepId)) document.getElementById(keepId).focus({ preventScroll: true });
+}
+panel.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-tab]'); if (t) { UI.panelTab = t.dataset.tab; renderPanel(); return; }
+  var a = e.target.closest('[data-pact]'); if (!a) return;
+  var id = a.dataset.pact, narrow = window.matchMedia('(max-width:860px)').matches, close = true;
+  if (id === 'new') { DB.session = null; DB.guest = null; save(); resetUI(); go('welcome'); }
+  else if (id === 'returning') { DB.session = null; DB.guest = null; save(); resetUI(); UI.mobileDraft = '9876543210'; startAuth('start'); }
+  else if (id === 'reopen') { clearInterval(resendTimer); boot(); toast('Reopened from stored data.'); }
+  else if (id === 'wipe') { DB = freshDB(); save(); resetUI(); go('welcome'); }
+  else if (id === 'clearev') { DB.events = []; save(); renderPanel(); close = false; }
+  else if (id.indexOf('preset-') === 0) usePreset(id.slice(7));
+  else if (id.indexOf('flow-') === 0) { DB.prefs.flow = id.slice(5); save(); close = false; if (UI.screen === 'step' && !steps().some(function (s) { return s.id === UI.stepId; })) resume(); else render(); }
+  else if (id === 'wa-off' || id === 'wa-on') { DB.prefs.whatsappDefault = id === 'wa-on'; save(); renderPanel(); close = false; }
+  if (close && narrow) setPanel(false);
+});
+function setPanel(open) {
+  document.body.classList.toggle('panel-open', open);
+  var b = document.getElementById('tools-btn'); b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.textContent = open ? 'Close tools' : 'Test tools';
+  renderPanel();
+}
+document.getElementById('tools-btn').addEventListener('click', function () { setPanel(!document.body.classList.contains('panel-open')); });
+document.querySelector('.seg').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-plat]'); if (!b) return;
+  DB.prefs.platform = b.dataset.plat; document.body.dataset.platform = DB.prefs.platform; save(); render();
+});
+
+boot();
+if (window.matchMedia('(min-width:1000px)').matches) setPanel(true);
+})();
+</script>
+</body>
+</html>
