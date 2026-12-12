@@ -8,6 +8,8 @@ Open `index.html` in a browser (it loads `core.js` from the same folder). On a p
 
 The sign-in code is `1234`. The number 98765 43210 already has a finished profile, for testing a returning sign-in.
 
+To run it as an app in the iOS Simulator, see [`../ios/README.md`](../ios/README.md). Inside the app the page drops the phone frame and toolbar, and test tools open on shake.
+
 ## Run the tests
 
 ```bash

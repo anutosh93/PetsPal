@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PetPals App Onboarding Prototype</title>
 <meta name="claude:search" content="Clickable phone prototype of the PetPals app onboarding for Android and iOS. A tester signs in with a mobile number and one-time code or continues as a guest, answers three short steps about themselves, their pet and its food, and sees daily calories, grams and price per day. A side panel offers test scenarios, an analytics event log and the stored profile. Cream, forest green and clay with serif headings. Also called an onboarding flow demo or sign-up quiz mock-up.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -73,6 +73,17 @@ pre.json{margin:0;background:#fff;border:1px solid var(--line2);border-radius:12
   .panel{position:fixed;inset:48px 0 0 0;width:auto;z-index:60;border-left:none}
   .bar .what{display:none}
 }
+/* Inside the iOS app shell (ios/ in this repo) the real phone supplies the status bar, notch and
+   safe areas, so the tester chrome goes and test tools open from a shake instead. */
+body.shell{background:var(--bg);--top:env(safe-area-inset-top)}
+body.shell .bar,body.shell .notch{display:none}
+body.shell .device-wrap{padding:0}
+body.shell .device{width:100%;height:100%;border:none;border-radius:0;box-shadow:none}
+body.shell .panel{position:fixed;inset:0;width:auto;z-index:60;border-left:none;padding-top:env(safe-area-inset-top)}
+body.shell .pbody{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.phead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 0 16px}
+.phead b{font-family:var(--display);font-weight:500;font-size:20px}
+.phead button{height:44px;padding:0 14px;border:none;border-radius:10px;background:transparent;font-weight:600;font-size:15px;color:var(--green)}
 
 /* ---------- Product UI ---------- */
 #app{position:absolute;inset:0;background:var(--bg)}
@@ -232,6 +243,7 @@ body[data-platform="ios"] .prog-t{justify-content:center}
 .sheet{width:100%;max-height:100%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:24px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .sheet h2{font-size:24px;line-height:30px}
 #toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:45;display:flex;justify-content:center;pointer-events:none}
+#toast.top{top:calc(var(--top) + 12px);bottom:auto}
 #toast span{background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 10px 26px rgba(0,0,0,.25);max-width:100%}
 </style>
 </head>
@@ -264,6 +276,15 @@ body[data-platform="ios"] .prog-t{justify-content:center}
 'use strict';
 var C = window.PetPalsCore, CFG = C.CONFIG;
 var app = document.getElementById('app'), panel = document.getElementById('panel');
+/* Set by the iOS app (ios/PetPals/PrototypeViewController.swift) before this page loads. */
+var SHELL = window.PetPalsShell || null;
+if (SHELL) document.body.classList.add('shell');
+function shellPost(msg) { if (!SHELL) return; try { window.webkit.messageHandlers.petpals.postMessage(msg); } catch (_) {} }
+function shellSync() {
+  if (!SHELL) return;
+  var dark = UI.screen === 'welcome' && !document.body.classList.contains('panel-open');
+  shellPost({ type: 'screen', screen: UI.screen, tone: dark ? 'dark' : 'light' });
+}
 function $(s, r) { return (r || document).querySelector(s); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function num(n) { return Math.round(n).toLocaleString('en-IN'); }
@@ -323,6 +344,7 @@ function msOnStep() { return Date.now() - UI.enteredAt; }
 function reportError(stepId, field, code) {
   if (UI.reported[field] === code) return;
   UI.reported[field] = code; track('onboarding_field_error', { stepId: stepId, field: field, error: code });
+  shellPost({ type: 'haptic', kind: 'error' });
 }
 
 /* =========================================================
@@ -403,9 +425,9 @@ function patch() {
   app.querySelectorAll('input[data-fid]').forEach(function (el) { el.setAttribute('aria-invalid', UI.errors[el.dataset.fid] ? 'true' : 'false'); });
   var bi = $('#f-breed'); if (bi) { bi.setAttribute('aria-expanded', UI.breedOpen ? 'true' : 'false'); if (UI.breedActive >= 0) bi.setAttribute('aria-activedescendant', 'breed-opt-' + UI.breedActive); else bi.removeAttribute('aria-activedescendant'); }
 }
-function toast(msg) {
-  var t = document.getElementById('toast'); t.innerHTML = '<span>' + esc(msg) + '</span>';
-  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.innerHTML = ''; }, 2600);
+function toast(msg, ms, atTop) {
+  var t = document.getElementById('toast'); t.classList.toggle('top', !!atTop); t.innerHTML = '<span>' + esc(msg) + '</span>';
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.innerHTML = ''; }, ms || 2600);
 }
 function avoidLabels(pet) {
   var opts = C.FIELDS.avoid.options, out = [];
@@ -634,6 +656,7 @@ function render(freshScreen) {
     if (el) { restoring = true; el.focus({ preventScroll: true }); restoring = false; if (keep && keep.s != null && el.id === keep.id) { try { el.setSelectionRange(keep.s, keep.e); } catch (_) {} } }
   }
   renderPanel();
+  shellSync();
 }
 function go(screen) { UI.screen = screen; UI.sheet = null; UI.breedOpen = false; render(true); }
 function focusField(fid) { var el = $('[data-field="' + fid + '"] input:not([disabled]), [data-field="' + fid + '"] button', app); if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'center' }); } }
@@ -643,6 +666,7 @@ function focusField(fid) { var el = $('[data-field="' + fid + '"] input:not([dis
    ========================================================= */
 function boot() {
   DB = load() || freshDB(); resetUI();
+  if (SHELL) DB.prefs.platform = SHELL.platform || 'ios';
   document.body.dataset.platform = DB.prefs.platform;
   if (!prof()) { DB.session = null; go('welcome'); return; }
   resume();
@@ -779,6 +803,7 @@ function finishOnboarding() {
   go('plan');
   var plan = C.buildPlan(prof().pet), x = { hasFreshPlan: !!(plan && plan.hasFreshPlan) }; if (revisit) x.revisit = true;
   track('plan_revealed', x);
+  shellPost({ type: 'haptic', kind: 'success' });
 }
 function openWaitlist(after) { UI.wl = { locality: '', mobile: '', done: false, err: {}, after: after }; go('waitlist'); }
 function joinWaitlist() {
@@ -958,10 +983,10 @@ function renderPanel() {
   if (!document.body.classList.contains('panel-open')) return;
   var tab = UI.panelTab, p = prof(), keepScroll = $('.pbody', panel) ? $('.pbody', panel).scrollTop : 0, ae = document.activeElement, keepId = ae && panel.contains(ae) ? ae.id : null;
   function tb(id, label) { return '<button type="button" role="tab" id="ptab-' + id + '" aria-selected="' + (tab === id) + '" data-tab="' + id + '">' + label + '</button>'; }
-  var h = '<div class="ptabs" role="tablist">' + tb('test', 'Test') + tb('events', 'Events (' + DB.events.length + ')') + tb('data', 'Stored data') + '</div><div class="pbody" role="tabpanel">';
+  var h = (SHELL ? '<div class="phead"><b>Test tools</b><button type="button" data-pact="close">Done</button></div>' : '') + '<div class="ptabs" role="tablist">' + tb('test', 'Test') + tb('events', 'Events (' + DB.events.length + ')') + tb('data', 'Stored data') + '</div><div class="pbody" role="tabpanel">';
   if (tab === 'test') {
     function act(id, label, sub, pressed) { return '<button type="button" class="pact" id="pa-' + id + '" data-pact="' + id + '"' + (pressed != null ? ' aria-pressed="' + pressed + '"' : '') + '><b>' + esc(label) + '</b><span>' + esc(sub) + '</span></button>'; }
-    h += '<div class="pnote">Sign-in code is <code>' + CFG.otp.demoCode + '</code>. Everything is stored in this browser only; nothing is sent anywhere.</div>' +
+    h += '<div class="pnote">Sign-in code is <code>' + CFG.otp.demoCode + '</code>. Everything is stored ' + (SHELL ? 'on this phone' : 'in this browser') + ' only; nothing is sent anywhere.</div>' +
       '<div class="pgroup"><h3>Scenarios</h3>' +
       act('new', 'New install', 'Signs out and clears the guest profile. Start from the welcome screen.') +
       act('returning', 'Returning customer', 'Fills in 98765 43210, which has a finished profile. Expect home, not onboarding.') +
@@ -992,7 +1017,7 @@ function renderPanel() {
 panel.addEventListener('click', function (e) {
   var t = e.target.closest('[data-tab]'); if (t) { UI.panelTab = t.dataset.tab; renderPanel(); return; }
   var a = e.target.closest('[data-pact]'); if (!a) return;
-  var id = a.dataset.pact, narrow = window.matchMedia('(max-width:860px)').matches, close = true;
+  var id = a.dataset.pact, narrow = !!SHELL || window.matchMedia('(max-width:860px)').matches, close = true;
   if (id === 'new') { DB.session = null; DB.guest = null; save(); resetUI(); go('welcome'); }
   else if (id === 'returning') { DB.session = null; DB.guest = null; save(); resetUI(); UI.mobileDraft = '9876543210'; startAuth('start'); }
   else if (id === 'reopen') { clearInterval(resendTimer); boot(); toast('Reopened from stored data.'); }
@@ -1006,7 +1031,8 @@ panel.addEventListener('click', function (e) {
 function setPanel(open) {
   document.body.classList.toggle('panel-open', open);
   var b = document.getElementById('tools-btn'); b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.textContent = open ? 'Close tools' : 'Test tools';
-  renderPanel();
+  renderPanel(); shellSync();
+  if (!open && SHELL) { var h = $('#scr-h', app); if (h) h.focus({ preventScroll: true }); }
 }
 document.getElementById('tools-btn').addEventListener('click', function () { setPanel(!document.body.classList.contains('panel-open')); });
 document.querySelector('.seg').addEventListener('click', function (e) {
@@ -1014,8 +1040,13 @@ document.querySelector('.seg').addEventListener('click', function (e) {
   DB.prefs.platform = b.dataset.plat; document.body.dataset.platform = DB.prefs.platform; save(); render();
 });
 
+/* The iOS app calls this when the phone is shaken. */
+window.petpalsShell = function (cmd) { if (cmd === 'tools') setPanel(!document.body.classList.contains('panel-open')); };
+
 boot();
-if (window.matchMedia('(min-width:1000px)').matches) setPanel(true);
+if (SHELL) {
+  if (!DB.prefs.shellHintShown) { DB.prefs.shellHintShown = true; save(); setTimeout(function () { toast('Shake the phone for test tools. In Simulator: Device › Shake (⌃⌘Z).', 5000, true); }, 800); }
+} else if (window.matchMedia('(min-width:1000px)').matches) setPanel(true);
 })();
 </script>
 </body>
